@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Courses &amp; Waitlists &bull; CourseCraft Midnight Pro</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar & Topbar injected by api.js -->
+    <header class="app-header"></header>
+
+    <main class="main-wrapper">
+        <div class="page-title-row">
+            <div>
+                <h2>My Registered Courses &amp; Waiting Lists</h2>
+                <p class="page-subtitle">Manage your active semester course roster and monitor real-time waitlist standings.</p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="timetable.html" class="btn btn-outline">Weekly Timetable</a>
+                <a href="courses.html?mode=register" class="btn btn-primary">+ Register More Courses</a>
+            </div>
+        </div>
+
+        <!-- Metrics Overview -->
+        <div class="metrics-grid">
+            <div class="metric-card color-enrolled">
+                <div class="metric-icon-wrapper metric-icon-blue">
+                    <svg class="svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                </div>
+                <div class="metric-data">
+                    <span class="value" id="stat-enrolled-count">0</span>
+                    <span class="label">Active Enrolled Courses</span>
+                    <span class="sub-info">Current semester schedule</span>
+                </div>
+            </div>
+
+            <div class="metric-card color-credits">
+                <div class="metric-icon-wrapper metric-icon-green">
+                    <svg class="svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="metric-data">
+                    <span class="value" id="stat-total-credits">0</span>
+                    <span class="label">Registered Credits</span>
+                    <span class="sub-info">Out of 18 credit limit</span>
+                </div>
+            </div>
+
+            <div class="metric-card color-waitlist">
+                <div class="metric-icon-wrapper metric-icon-amber">
+                    <svg class="svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="metric-data">
+                    <span class="value" id="stat-waitlist-count" style="color: var(--warning);">0</span>
+                    <span class="label">Waiting-List Standings</span>
+                    <span class="sub-info">Active waitlist queue entries</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Enrolled Courses -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <h3 style="font-size: 1.2rem; font-weight: 800;">Active Enrolled Schedule</h3>
+                    <p class="text-muted" style="font-size: 0.86rem; margin-top: 2px;">
+                        Your confirmed courses for this semester. Dropping a course automatically opens the seat for the next student in line.
+                    </p>
+                </div>
+                <span class="badge badge-success" id="enrolled-badge" style="padding: 6px 14px;">0 Enrolled</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Course Title &amp; Schedule</th>
+                            <th>Credits</th>
+                            <th>Enrolled Date</th>
+                            <th>Status</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="enrolled-tbody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 30px; color: var(--text-secondary);">
+                                <span class="spinner"></span> Loading enrolled schedule...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Waiting-List Standings -->
+        <div class="card" id="waitlist-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <h3 style="font-size: 1.2rem; font-weight: 800;">Waiting-List Standings</h3>
+                    <p class="text-muted" style="font-size: 0.86rem; margin-top: 2px;">
+                        Queue positions for full courses. Position #1 is automatically promoted when an enrolled seat opens.
+                    </p>
+                </div>
+                <span class="badge badge-warning" id="waitlist-badge" style="padding: 6px 14px;">0 Waitlisted</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Course Title</th>
+                            <th>Queue Standing</th>
+                            <th>Queued At</th>
+                            <th>Priority Status</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="waitlist-tbody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 30px; color: var(--text-secondary);">
+                                Loading waitlist data...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Drop Confirmation Modal -->
+    <div id="drop-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h3>Confirm Course Drop</h3>
+                    <p class="text-muted" style="font-size: 0.84rem; margin-top: 2px;">Course Registration Cancellation</p>
+                </div>
+                <button class="modal-close" onclick="closeDropModal()" title="Close">&times;</button>
+            </div>
+
+            <div style="padding: 8px 0;">
+                <p style="font-size: 0.95rem;">
+                    Are you sure you want to drop <strong id="drop-course-code" style="color: var(--danger);">-</strong> (<span id="drop-course-title">-</span>)?
+                </p>
+
+                <div class="timetable-conflict-warning" style="margin-top: 14px; margin-bottom: 0; font-size: 0.86rem;">
+                    <div>
+                        <strong>Notice:</strong> Your reserved seat will be released immediately. If students are on the waiting list, Position #1 will be automatically promoted.
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeDropModal()">Keep Course</button>
+                <button type="button" id="btn-confirm-drop" class="btn btn-danger" onclick="executeDrop()">
+                    Confirm &amp; Drop Course
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        let currentUser = null;
+        let pendingDrop = null;
+        let allCoursesMap = new Map();
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            currentUser = Session.requireAuth();
+            if (!currentUser) return;
+
+            initHeader('my-courses');
+            await loadMyCoursesData();
+        });
+
+        async function loadMyCoursesData() {
+            try {
+                const [coursesRes, regsRes] = await Promise.all([
+                    API.getAllCourses(),
+                    API.getStudentRegistrations(currentUser.id)
+                ]);
+
+                if (coursesRes.success && coursesRes.data) {
+                    allCoursesMap.clear();
+                    coursesRes.data.forEach(c => allCoursesMap.set(c.id, c));
+                }
+
+                if (regsRes.success && regsRes.data) {
+                    renderRegistrations(regsRes.data);
+                } else {
+                    Toast.error(regsRes.message || 'Could not load registered courses.');
+                }
+            } catch (err) {
+                Toast.error('Network error loading registered courses from backend.');
+            }
+        }
+
+        function renderRegistrations(registrations) {
+            const enrolled = registrations.filter(r => r.status === 'ENROLLED');
+            const waitlisted = registrations.filter(r => r.status === 'WAITLISTED');
+
+            document.getElementById('stat-enrolled-count').textContent = enrolled.length;
+            document.getElementById('stat-waitlist-count').textContent = waitlisted.length;
+            document.getElementById('enrolled-badge').textContent = `${enrolled.length} Enrolled`;
+            document.getElementById('waitlist-badge').textContent = `${waitlisted.length} Waitlisted`;
+
+            let totalCredits = 0;
+            enrolled.forEach(r => {
+                const course = allCoursesMap.get(r.courseId);
+                if (course && course.credits) totalCredits += course.credits;
+            });
+            document.getElementById('stat-total-credits').textContent = totalCredits;
+
+            const enrolledTbody = document.getElementById('enrolled-tbody');
+            if (enrolled.length === 0) {
+                enrolledTbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px 20px; color: var(--text-secondary);">
+                            You have no enrolled courses for this semester yet.
+                            <a href="courses.html?mode=register" style="color: var(--accent-cyan); font-weight: 700; margin-left: 6px; text-decoration: none;">Browse Courses &rarr;</a>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                enrolledTbody.innerHTML = enrolled.map(r => {
+                    const course = allCoursesMap.get(r.courseId);
+                    const credits = course ? course.credits : 3;
+                    const dateFormatted = r.registeredAt ? formatDate(r.registeredAt) : 'Recent';
+
+                    return `
+                        <tr>
+                            <td><span class="course-code-pill">${r.courseCode}</span></td>
+                            <td>
+                                <div style="font-weight: 700; font-size: 0.94rem;">${r.courseTitle}</div>
+                                <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">
+                                    ${course?.instructor || 'Faculty'} &bull; ${course?.schedule || 'TBA'}
+                                </div>
+                            </td>
+                            <td><span class="badge badge-purple">${credits} Credits</span></td>
+                            <td style="font-size: 0.85rem; color: var(--text-secondary);">${dateFormatted}</td>
+                            <td><span class="badge badge-success">Enrolled</span></td>
+                            <td style="text-align: right;">
+                                <button class="btn btn-danger btn-sm" onclick="openDropModal(${r.courseId}, '${r.courseCode}', '${escapeQuotes(r.courseTitle)}')">
+                                    Drop Course
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const waitlistTbody = document.getElementById('waitlist-tbody');
+            if (waitlisted.length === 0) {
+                waitlistTbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 36px 20px; color: var(--text-secondary);">
+                            You are not on any course waiting lists.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                waitlistTbody.innerHTML = waitlisted.map(r => {
+                    const dateFormatted = r.registeredAt ? formatDate(r.registeredAt) : 'Recent';
+                    const pos = r.queuePosition || 1;
+
+                    return `
+                        <tr>
+                            <td><span class="course-code-pill">${r.courseCode}</span></td>
+                            <td><div style="font-weight: 700;">${r.courseTitle}</div></td>
+                            <td><span class="badge badge-warning">Position #${pos}</span></td>
+                            <td style="font-size: 0.85rem; color: var(--text-secondary);">${dateFormatted}</td>
+                            <td>
+                                <span class="badge ${pos === 1 ? 'badge-info' : 'badge-secondary'}">
+                                    ${pos === 1 ? 'Next to be Promoted' : 'Waiting in Queue'}
+                                </span>
+                            </td>
+                            <td style="text-align: right;">
+                                <button class="btn btn-outline btn-sm" onclick="handleLeaveWaitlist(${r.courseId}, '${r.courseCode}')">
+                                    Leave Waitlist
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        function openDropModal(courseId, courseCode, courseTitle) {
+            pendingDrop = { courseId, courseCode, courseTitle };
+            document.getElementById('drop-course-code').textContent = courseCode;
+            document.getElementById('drop-course-title').textContent = courseTitle;
+            document.getElementById('drop-modal').style.display = 'flex';
+        }
+
+        function closeDropModal() {
+            pendingDrop = null;
+            document.getElementById('drop-modal').style.display = 'none';
+        }
+
+        async function executeDrop() {
+            if (!pendingDrop || !currentUser) return;
+            const btn = document.getElementById('btn-confirm-drop');
+            const { courseId, courseCode } = pendingDrop;
+
+            setButtonLoading(btn, true, 'Confirm & Drop Course', 'Dropping...');
+            try {
+                const res = await API.cancelRegistration(currentUser.id, courseId);
+                closeDropModal();
+                if (res.success) {
+                    Toast.success(`Successfully dropped ${courseCode}. ${res.message || ''}`);
+                    await loadMyCoursesData();
+                } else {
+                    Toast.error(res.message || `Failed to drop ${courseCode}.`);
+                }
+            } catch (err) {
+                Toast.error('Network error occurred while dropping course.');
+            } finally {
+                setButtonLoading(btn, false, 'Confirm & Drop Course');
+            }
+        }
+
+        async function handleLeaveWaitlist(courseId, courseCode) {
+            if (!confirm(`Are you sure you want to leave the waiting list for ${courseCode}?`)) return;
+            try {
+                const res = await API.cancelRegistration(currentUser.id, courseId);
+                if (res.success) {
+                    Toast.info(`Removed from waiting list for ${courseCode}.`);
+                    await loadMyCoursesData();
+                } else {
+                    Toast.error(res.message || 'Failed to leave waitlist.');
+                }
+            } catch (err) {
+                Toast.error('Network error leaving waitlist.');
+            }
+        }
+
+        function formatDate(dateStr) {
+            try {
+                return new Date(dateStr).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+            } catch (e) {
+                return dateStr;
+            }
+        }
+
+        function escapeQuotes(str) {
+            return (str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>

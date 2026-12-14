@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timetable &amp; Academic Calendar &bull; CourseCraft Midnight Pro</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        @media print {
+            .app-sidebar, .portal-topbar, .btn, .page-subtitle, .timetable-actions, .filter-tab-pills {
+                display: none !important;
+            }
+            .portal-main-area { margin-left: 0 !important; }
+            body { background: #ffffff !important; color: #000000 !important; }
+            .timetable-wrapper { border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar & Topbar injected by api.js -->
+    <header class="app-header"></header>
+
+    <main class="main-wrapper">
+        <div class="page-title-row">
+            <div>
+                <h2 id="tt-page-title">Weekly Academic Timetable</h2>
+                <p class="page-subtitle" id="tt-page-sub">Monday through Saturday class schedule, instructor mapping, and conflict detection.</p>
+            </div>
+            <div class="timetable-actions" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <div class="filter-tab-pills">
+                    <button type="button" class="filter-pill-btn active" id="tab-tt-weekly" onclick="switchScheduleView('weekly')">Weekly Grid (Mon&ndash;Sat)</button>
+                    <button type="button" class="filter-pill-btn" id="tab-tt-calendar" onclick="switchScheduleView('calendar')">Academic Calendar</button>
+                </div>
+                <button class="btn btn-outline" onclick="window.print()" title="Print schedule">
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                    Print
+                </button>
+                <a href="courses.html?mode=register" class="btn btn-primary">+ Register Courses</a>
+            </div>
+        </div>
+
+        <!-- View 1: Weekly Timetable (Monday to Saturday) -->
+        <div id="view-weekly-timetable">
+            <div id="conflict-alert" class="timetable-conflict-warning" style="display: none;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <div>
+                    <strong>Schedule Conflict Detected:</strong>
+                    <span id="conflict-message">Two or more enrolled courses have overlapping time slots.</span>
+                </div>
+            </div>
+
+            <div class="timetable-wrapper">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-light); flex-wrap: wrap; gap: 12px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-weight: 800; font-size: 1.02rem;">Spring Semester 2026</span>
+                        <span class="badge badge-info" id="timetable-enrolled-count">0 Enrolled Classes</span>
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); display: flex; gap: 14px; flex-wrap: wrap;">
+                        <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 10px; height: 10px; border-radius: 3px; background: #3B82F6;"></span> Computer Science</span>
+                        <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 10px; height: 10px; border-radius: 3px; background: #8B5CF6;"></span> Mathematics</span>
+                        <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 10px; height: 10px; border-radius: 3px; background: #22C55E;"></span> Humanities</span>
+                        <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 10px; height: 10px; border-radius: 3px; background: #38BDF8;"></span> AI &amp; Advanced</span>
+                    </div>
+                </div>
+
+                <table class="timetable-grid-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 112px;">Time Slot</th>
+                            <th>Monday</th>
+                            <th>Tuesday</th>
+                            <th>Wednesday</th>
+                            <th>Thursday</th>
+                            <th>Friday</th>
+                            <th>Saturday</th>
+                        </tr>
+                    </thead>
+                    <tbody id="timetable-body">
+                        <tr>
+                            <td class="timetable-time-cell">08:00 - 09:00</td>
+                            <td id="slot-mon-0800"></td>
+                            <td id="slot-tue-0800"></td>
+                            <td id="slot-wed-0800"></td>
+                            <td id="slot-thu-0800"></td>
+                            <td id="slot-fri-0800"></td>
+                            <td id="slot-sat-0800"></td>
+                        </tr>
+                        <tr>
+                            <td class="timetable-time-cell">09:00 - 10:30</td>
+                            <td id="slot-mon-0900"></td>
+                            <td id="slot-tue-0900"></td>
+                            <td id="slot-wed-0900"></td>
+                            <td id="slot-thu-0900"></td>
+                            <td id="slot-fri-0900"></td>
+                            <td id="slot-sat-0900"></td>
+                        </tr>
+                        <tr>
+                            <td class="timetable-time-cell">10:30 - 12:00</td>
+                            <td id="slot-mon-1030"></td>
+                            <td id="slot-tue-1030"></td>
+                            <td id="slot-wed-1030"></td>
+                            <td id="slot-thu-1030"></td>
+                            <td id="slot-fri-1030"></td>
+                            <td id="slot-sat-1030"></td>
+                        </tr>
+                        <tr>
+                            <td class="timetable-time-cell">11:00 - 12:30</td>
+                            <td id="slot-mon-1100"></td>
+                            <td id="slot-tue-1100"></td>
+                            <td id="slot-wed-1100"></td>
+                            <td id="slot-thu-1100"></td>
+                            <td id="slot-fri-1100"></td>
+                            <td id="slot-sat-1100"></td>
+                        </tr>
+                        <tr>
+                            <td class="timetable-time-cell" style="color: var(--text-light); font-style: italic;">12:30 - 01:00</td>
+                            <td colspan="6" style="text-align: center; color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; vertical-align: middle; height: 42px; background: rgba(11, 18, 32, 0.7);">
+                                Academic Lunch &amp; Faculty Advising Break
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="timetable-time-cell">01:00 - 02:30</td>
+                            <td id="slot-mon-0100"></td>
+                            <td id="slot-tue-0100"></td>
+                            <td id="slot-wed-0100"></td>
+                            <td id="slot-thu-0100"></td>
+                            <td id="slot-fri-0100"></td>
+                            <td id="slot-sat-0100"></td>
+                        </tr>
+                        <tr>
+                            <td class="timetable-time-cell">02:30 - 04:00</td>
+                            <td id="slot-mon-0230"></td>
+                            <td id="slot-tue-0230"></td>
+                            <td id="slot-wed-0230"></td>
+                            <td id="slot-thu-0230"></td>
+                            <td id="slot-fri-0230"></td>
+                            <td id="slot-sat-0230"></td>
+                        </tr>
+                        <tr>
+                            <td class="timetable-time-cell">03:30 - 05:00</td>
+                            <td id="slot-mon-0330"></td>
+                            <td id="slot-tue-0330"></td>
+                            <td id="slot-wed-0330"></td>
+                            <td id="slot-thu-0330"></td>
+                            <td id="slot-fri-0330"></td>
+                            <td id="slot-sat-0330"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="timetable-empty-msg" class="card" style="display: none; padding: 40px; text-align: center; margin-top: 22px;">
+                <h3 style="margin-bottom: 6px;">No Enrolled Classes Yet</h3>
+                <p class="text-muted" style="max-width: 460px; margin: 0 auto 18px; font-size: 0.9rem;">
+                    Your timetable is empty. Select and enroll in courses to populate your Monday&ndash;Saturday grid.
+                </p>
+                <a href="courses.html?mode=register" class="btn btn-primary">Browse &amp; Register Courses &rarr;</a>
+            </div>
+        </div>
+
+        <!-- View 2: Academic Calendar & Deadlines -->
+        <div id="view-academic-calendar" style="display: none;">
+            <div class="dashboard-tri-grid">
+                <div class="card" style="margin-bottom: 0;">
+                    <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 4px;">Spring 2026 Key Dates</h3>
+                    <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 16px;">University-wide academic calendar milestones</p>
+                    <div class="schedule-preview-item">
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.9rem;">Course Registration Opens</div>
+                            <div style="font-size: 0.78rem; color: var(--text-secondary);">Portal opens for all departments &bull; Jan 12, 2026</div>
+                        </div>
+                        <span class="badge badge-success">Completed</span>
+                    </div>
+                    <div class="schedule-preview-item">
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.9rem;">Add / Drop Window Deadline</div>
+                            <div style="font-size: 0.78rem; color: var(--text-secondary);">Penalty-free schedule adjustments &bull; Feb 21, 2026</div>
+                        </div>
+                        <span class="badge badge-warning">Upcoming</span>
+                    </div>
+                    <div class="schedule-preview-item">
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.9rem;">Mid-Semester Examinations</div>
+                            <div style="font-size: 0.78rem; color: var(--text-secondary);">Departmental assessments &bull; Mar 23 &ndash; Mar 30, 2026</div>
+                        </div>
+                        <span class="badge badge-info">Scheduled</span>
+                    </div>
+                    <div class="schedule-preview-item">
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.9rem;">Final Examinations Week</div>
+                            <div style="font-size: 0.78rem; color: var(--text-secondary);">End-of-term evaluations &bull; May 11 &ndash; May 20, 2026</div>
+                        </div>
+                        <span class="badge badge-purple">Finals</span>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom: 0;">
+                    <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 4px;">Course Registration Deadlines</h3>
+                    <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 16px;">Enrollment cutoffs synced from active courses</p>
+                    <div id="calendar-course-deadlines">
+                        <div style="text-align: center; padding: 24px; color: var(--text-secondary);">Loading course deadlines...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = Session.requireAuth();
+            if (!user) return;
+
+            const params = new URLSearchParams(window.location.search);
+            const initialTab = params.get('tab') === 'calendar' ? 'calendar' : 'weekly';
+            initHeader(initialTab === 'calendar' ? 'calendar' : 'timetable');
+            switchScheduleView(initialTab);
+
+            await loadTimetableAndCalendar(user.id);
+        });
+
+        function switchScheduleView(tab) {
+            const weeklyEl = document.getElementById('view-weekly-timetable');
+            const calEl = document.getElementById('view-academic-calendar');
+            const btnWeekly = document.getElementById('tab-tt-weekly');
+            const btnCal = document.getElementById('tab-tt-calendar');
+            const titleEl = document.getElementById('tt-page-title');
+            const subEl = document.getElementById('tt-page-sub');
+
+            if (tab === 'calendar') {
+                weeklyEl.style.display = 'none';
+                calEl.style.display = 'block';
+                btnCal.classList.add('active');
+                btnWeekly.classList.remove('active');
+                titleEl.textContent = 'Academic Calendar & Deadlines';
+                subEl.textContent = 'Spring 2026 university milestones and course enrollment cutoffs.';
+            } else {
+                weeklyEl.style.display = 'block';
+                calEl.style.display = 'none';
+                btnWeekly.classList.add('active');
+                btnCal.classList.remove('active');
+                titleEl.textContent = 'Weekly Academic Timetable';
+                subEl.textContent = 'Monday through Saturday class schedule, instructor mapping, and conflict detection.';
+            }
+        }
+
+        async function loadTimetableAndCalendar(studentId) {
+            try {
+                const [regsRes, coursesRes] = await Promise.all([
+                    API.getStudentRegistrations(studentId),
+                    API.getAllCourses()
+                ]);
+
+                const courses = (coursesRes.success && coursesRes.data) ? coursesRes.data : [];
+                renderCalendarDeadlines(courses);
+
+                if (!regsRes.success) {
+                    Toast.error('Failed to load registrations');
+                    return;
+                }
+
+                const enrolled = regsRes.data.filter(r => r.status === 'ENROLLED');
+                document.getElementById('timetable-enrolled-count').innerText = `${enrolled.length} Enrolled Classes`;
+
+                if (enrolled.length === 0) {
+                    document.getElementById('timetable-empty-msg').style.display = 'block';
+                    return;
+                }
+
+                const coursesMap = {};
+                courses.forEach(c => coursesMap[c.id] = c);
+
+                const slotOccupancy = {};
+                enrolled.forEach(reg => {
+                    const course = coursesMap[reg.courseId] || {
+                        courseCode: reg.courseCode,
+                        title: reg.courseTitle,
+                        schedule: 'Mon/Wed 09:00 AM',
+                        instructor: 'Faculty'
+                    };
+                    placeCourseInGrid(course, slotOccupancy);
+                });
+
+                detectScheduleConflicts(slotOccupancy);
+            } catch (err) {
+                console.error(err);
+                Toast.error('Error loading timetable data');
+            }
+        }
+
+        function renderCalendarDeadlines(courses) {
+            const box = document.getElementById('calendar-course-deadlines');
+            if (!courses || courses.length === 0) {
+                box.innerHTML = '<p class="text-muted">No active courses found.</p>';
+                return;
+            }
+            box.innerHTML = courses.map(c => {
+                const dl = c.registrationDeadline
+                    ? new Date(c.registrationDeadline).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })
+                    : 'Open Until Semester Start';
+                return `
+                    <div class="schedule-preview-item">
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.88rem;"><span style="color: var(--accent-cyan);">${c.courseCode}</span> &bull; ${c.title}</div>
+                            <div style="font-size: 0.76rem; color: var(--text-secondary);">Deadline: ${dl}</div>
+                        </div>
+                        <span class="badge ${c.availableSeats > 0 ? 'badge-success' : 'badge-warning'}">${c.availableSeats > 0 ? `${c.availableSeats} Open` : 'Full'}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getColorClass(courseCode) {
+            if (courseCode.startsWith('CS4') || courseCode.startsWith('AI')) return 'color-ai';
+            if (courseCode.startsWith('MATH')) return 'color-math';
+            if (courseCode.startsWith('ENG') || courseCode.startsWith('HUM')) return 'color-eng';
+            return 'color-cs';
+        }
+
+        function placeCourseInGrid(course, slotOccupancy) {
+            const { days, slot } = ScheduleUtils.parseSchedule(course.schedule);
+            const colorClass = getColorClass(course.courseCode);
+
+            days.forEach(day => {
+                const cellId = `slot-${day}-${slot}`;
+                const cell = document.getElementById(cellId);
+
+                if (!slotOccupancy[cellId]) slotOccupancy[cellId] = [];
+                slotOccupancy[cellId].push(course);
+
+                if (cell) {
+                    const card = document.createElement('div');
+                    card.className = `timetable-class-card ${colorClass}`;
+                    card.innerHTML = `
+                        <div style="font-weight: 800;">${course.courseCode}</div>
+                        <div style="font-size: 0.74rem; margin-top: 1px;">${course.title}</div>
+                        <div style="font-size: 0.7rem; opacity: 0.8; margin-top: 3px;">${course.instructor || 'Faculty'}</div>
+                    `;
+                    card.onclick = () => Toast.info(`${course.courseCode}: ${course.title} (${course.schedule})`);
+                    cell.appendChild(card);
+                }
+            });
+        }
+
+        function detectScheduleConflicts(slotOccupancy) {
+            const conflicts = [];
+            for (const [cellId, list] of Object.entries(slotOccupancy)) {
+                if (list.length > 1) {
+                    const names = list.map(c => c.courseCode).join(' & ');
+                    conflicts.push(`${names} (${cellId.replace('slot-', '').toUpperCase()})`);
+                }
+            }
+
+            if (conflicts.length > 0) {
+                document.getElementById('conflict-message').innerText = conflicts.join('; ');
+                document.getElementById('conflict-alert').style.display = 'flex';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile &amp; Settings &bull; CourseCraft Midnight Pro</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar & Topbar injected by api.js -->
+    <header class="app-header"></header>
+
+    <main class="main-wrapper" style="max-width: 1020px;">
+        <div class="page-title-row">
+            <div>
+                <h2>Student Profile &amp; Settings</h2>
+                <p class="page-subtitle">Manage your verified academic credentials, department info, and account security.</p>
+            </div>
+            <a href="dashboard.html" class="btn btn-outline">&larr; Back to Dashboard</a>
+        </div>
+
+        <div class="profile-layout-grid" style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px;">
+            <!-- Profile Summary Card -->
+            <div>
+                <div class="card" style="padding: 28px; text-align: center;">
+                    <div class="profile-avatar-big" id="profile-big-avatar" style="margin: 0 auto 16px;">M</div>
+                    <h3 id="card-fullname" style="font-size: 1.2rem; font-weight: 800; margin-bottom: 4px;">Student Name</h3>
+                    <p id="card-studentid" style="color: var(--accent-cyan); font-size: 0.88rem; font-weight: 700; margin-bottom: 12px;">STU1001</p>
+
+                    <span class="badge badge-success" style="padding: 5px 12px; margin-bottom: 20px;">
+                        <span class="status-dot status-dot-active"></span> Good Academic Standing
+                    </span>
+
+                    <div style="border-top: 1px solid var(--border-light); padding-top: 16px; text-align: left; font-size: 0.86rem; display: flex; flex-direction: column; gap: 12px;">
+                        <div>
+                            <span class="text-muted" style="display: block; font-size: 0.75rem;">Department</span>
+                            <strong id="card-dept">Computer Science</strong>
+                        </div>
+                        <div>
+                            <span class="text-muted" style="display: block; font-size: 0.75rem;">Semester Level</span>
+                            <strong id="card-sem">Semester 3</strong>
+                        </div>
+                        <div>
+                            <span class="text-muted" style="display: block; font-size: 0.75rem;">Account Role</span>
+                            <strong id="card-role">STUDENT</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forms -->
+            <div>
+                <div class="card">
+                    <h3 style="font-size: 1.12rem; font-weight: 800; margin-bottom: 4px;">Personal &amp; Academic Information</h3>
+                    <p class="text-muted" style="font-size: 0.86rem; margin-bottom: 18px;">Update your name, contact email, and department details.</p>
+
+                    <form id="profile-form" onsubmit="onUpdateProfile(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="input-fullname">Full Name</label>
+                                <input type="text" id="input-fullname" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="input-email">College Email</label>
+                                <input type="email" id="input-email" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="input-dept">Department</label>
+                                <select id="input-dept" required>
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Information Technology">Information Technology</option>
+                                    <option value="Artificial Intelligence">Artificial Intelligence</option>
+                                    <option value="Mathematics">Mathematics</option>
+                                    <option value="Humanities">Humanities</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="input-sem">Current Semester</label>
+                                <select id="input-sem" required>
+                                    <option value="1">Semester 1</option>
+                                    <option value="2">Semester 2</option>
+                                    <option value="3">Semester 3</option>
+                                    <option value="4">Semester 4</option>
+                                    <option value="5">Semester 5</option>
+                                    <option value="6">Semester 6</option>
+                                    <option value="7">Semester 7</option>
+                                    <option value="8">Semester 8</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btn-save-profile" class="btn btn-primary" style="margin-top: 6px;">
+                            Save Profile Changes
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card" id="settings" style="margin-bottom: 0;">
+                    <h3 style="font-size: 1.12rem; font-weight: 800; margin-bottom: 4px;">Account Security &amp; Settings</h3>
+                    <p class="text-muted" style="font-size: 0.86rem; margin-bottom: 18px;">Update your password to keep your academic account secure.</p>
+
+                    <form id="password-form" onsubmit="onChangePassword(event)">
+                        <div class="form-group">
+                            <label for="pwd-current">Current Password</label>
+                            <input type="password" id="pwd-current" placeholder="Enter existing password" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pwd-new">New Password</label>
+                                <input type="password" id="pwd-new" placeholder="At least 6 characters" minlength="6" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="pwd-confirm">Confirm New Password</label>
+                                <input type="password" id="pwd-confirm" placeholder="Repeat new password" minlength="6" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btn-save-pwd" class="btn btn-outline" style="margin-top: 6px;">
+                            Update Password
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        let currentUser = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            currentUser = Session.requireAuth();
+            if (!currentUser) return;
+
+            initHeader(window.location.hash === '#settings' ? 'settings' : 'profile');
+            populateFields(currentUser);
+
+            if (window.location.hash === '#settings') {
+                const sec = document.getElementById('settings');
+                if (sec) sec.style.borderColor = 'var(--primary)';
+            }
+
+            try {
+                const res = await API.getProfile(currentUser.id);
+                if (res.success && res.data) {
+                    currentUser = res.data;
+                    Session.setUser(currentUser);
+                    populateFields(currentUser);
+                }
+            } catch (e) {}
+        });
+
+        function populateFields(u) {
+            const initial = (u.fullName || 'S').charAt(0).toUpperCase();
+            document.getElementById('profile-big-avatar').innerText = initial;
+            document.getElementById('card-fullname').innerText = u.fullName;
+            document.getElementById('card-studentid').innerText = u.studentId;
+            document.getElementById('card-dept').innerText = u.department || 'General';
+            document.getElementById('card-sem').innerText = `Semester ${u.semester || 1}`;
+            document.getElementById('card-role').innerText = u.role || 'STUDENT';
+
+            document.getElementById('input-fullname').value = u.fullName || '';
+            document.getElementById('input-email').value = u.email || '';
+            document.getElementById('input-dept').value = u.department || 'Computer Science';
+            document.getElementById('input-sem').value = u.semester || 1;
+        }
+
+        async function onUpdateProfile(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-save-profile');
+            const data = {
+                fullName: document.getElementById('input-fullname').value.trim(),
+                email: document.getElementById('input-email').value.trim(),
+                department: document.getElementById('input-dept').value,
+                semester: parseInt(document.getElementById('input-sem').value, 10)
+            };
+
+            setButtonLoading(btn, true, 'Save Profile Changes', 'Saving...');
+            try {
+                const res = await API.updateProfile(currentUser.id, data);
+                if (res.success && res.data) {
+                    Toast.success('Profile updated successfully!');
+                    currentUser = res.data;
+                    Session.setUser(currentUser);
+                    populateFields(currentUser);
+                } else {
+                    Toast.error(res.message || 'Failed to update profile');
+                }
+            } catch (err) {
+                Toast.error('Server error updating profile');
+            } finally {
+                setButtonLoading(btn, false, 'Save Profile Changes');
+            }
+        }
+
+        async function onChangePassword(e) {
+            e.preventDefault();
+            const currentPwd = document.getElementById('pwd-current').value;
+            const newPwd = document.getElementById('pwd-new').value;
+            const confirmPwd = document.getElementById('pwd-confirm').value;
+            const btn = document.getElementById('btn-save-pwd');
+
+            if (newPwd !== confirmPwd) {
+                Toast.error('New passwords do not match');
+                return;
+            }
+
+            setButtonLoading(btn, true, 'Update Password', 'Updating...');
+            try {
+                const res = await API.updateProfile(currentUser.id, {
+                    currentPassword: currentPwd,
+                    newPassword: newPwd
+                });
+                if (res.success) {
+                    Toast.success('Password changed successfully!');
+                    document.getElementById('password-form').reset();
+                } else {
+                    Toast.error(res.message || 'Incorrect current password');
+                }
+            } catch (err) {
+                Toast.error('Error changing password');
+            } finally {
+                setButtonLoading(btn, false, 'Update Password');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications &bull; CourseCraft Midnight Pro</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar & Topbar injected by api.js -->
+    <header class="app-header"></header>
+
+    <main class="main-wrapper">
+        <div class="notif-container">
+            <div class="page-title-row">
+                <div>
+                    <h2>Notification Center</h2>
+                    <p class="page-subtitle">Real-time updates on enrollments, course drops, and automated waitlist promotions.</p>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="markAllRead()" id="btn-mark-all">
+                    Mark All as Read
+                </button>
+            </div>
+
+            <div class="filter-tab-pills" style="margin-bottom: 20px;">
+                <button class="filter-pill-btn active" id="tab-all" onclick="filterNotifs('all')">All Updates</button>
+                <button class="filter-pill-btn" id="tab-unread" onclick="filterNotifs('unread')">Unread Only (<span id="unread-count-tab">0</span>)</button>
+            </div>
+
+            <div id="notifications-list">
+                <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                    <span class="spinner" style="margin: 0 auto 10px; display: block;"></span>
+                    Loading your notifications...
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        let allNotifications = [];
+        let currentFilter = 'all';
+        let currentUser = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            currentUser = Session.requireAuth();
+            if (!currentUser) return;
+            initHeader('notifications');
+            await loadNotifications();
+        });
+
+        async function loadNotifications() {
+            try {
+                const res = await API.getNotifications(currentUser.id);
+                if (res.success && res.data) {
+                    allNotifications = res.data;
+                    renderNotifications();
+                }
+            } catch (err) {
+                Toast.error('Could not load notifications');
+            }
+        }
+
+        function filterNotifs(filter) {
+            currentFilter = filter;
+            document.getElementById('tab-all').classList.toggle('active', filter === 'all');
+            document.getElementById('tab-unread').classList.toggle('active', filter === 'unread');
+            renderNotifications();
+        }
+
+        function renderNotifications() {
+            const listEl = document.getElementById('notifications-list');
+            const unreadCount = allNotifications.filter(n => !n.read).length;
+            document.getElementById('unread-count-tab').innerText = unreadCount;
+
+            const filtered = currentFilter === 'unread' ? allNotifications.filter(n => !n.read) : allNotifications;
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="card" style="padding: 40px; text-align: center;">
+                        <h3>No Notifications</h3>
+                        <p class="text-muted" style="margin-top: 6px;">You have no ${currentFilter === 'unread' ? 'unread' : ''} updates right now.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const iconMap = {
+                ENROLLMENT: Icons.checkCircle,
+                WAITLIST: Icons.clock,
+                DROP: Icons.alertCircle,
+                INFO: Icons.infoCircle
+            };
+
+            listEl.innerHTML = filtered.map(n => {
+                const icon = iconMap[n.type] || Icons.infoCircle;
+                const dateStr = n.createdAt ? new Date(n.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Just now';
+
+                return `
+                    <div class="notif-item ${!n.read ? 'unread' : ''}" id="notif-${n.id}">
+                        <div class="notif-icon-circle ${n.type || 'INFO'}">${icon}</div>
+                        <div class="notif-content">
+                            <div class="notif-header-line">
+                                <span class="notif-title">${n.title}</span>
+                                <span class="notif-time">${dateStr}</span>
+                            </div>
+                            <div class="notif-body">${n.message}</div>
+                            <div style="margin-top: 10px;">
+                                ${!n.read ? `
+                                    <button class="btn btn-outline btn-sm" onclick="markSingleRead(${n.id})" style="padding: 5px 10px; font-size: 0.76rem;">
+                                        Mark Read
+                                    </button>
+                                ` : '<span style="font-size: 0.76rem; color: var(--text-light);">Read</span>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function markSingleRead(id) {
+            try {
+                const res = await API.markNotificationRead(id);
+                if (res.success) {
+                    const found = allNotifications.find(n => n.id === id);
+                    if (found) found.read = true;
+                    renderNotifications();
+                    Toast.info('Notification marked read');
+                }
+            } catch (err) {
+                Toast.error('Failed to update notification');
+            }
+        }
+
+        async function markAllRead() {
+            try {
+                const res = await API.markAllNotificationsRead(currentUser.id);
+                if (res.success) {
+                    allNotifications.forEach(n => n.read = true);
+                    renderNotifications();
+                    Toast.success('All notifications marked as read');
+                }
+            } catch (err) {
+                Toast.error('Failed to mark all as read');
+            }
+        }
+    </script>
+</body>
+</html>

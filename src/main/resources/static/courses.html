@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Courses &amp; Registration &bull; CourseCraft Midnight Pro</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar & Topbar injected by api.js -->
+    <header class="app-header"></header>
+
+    <main class="main-wrapper">
+        <div class="page-title-row">
+            <div>
+                <h2 id="catalog-page-heading">Course Catalogue &amp; Registration</h2>
+                <p class="page-subtitle">Search courses, inspect prerequisites and seat availability, check schedule conflicts, and register.</p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="my-courses.html" class="btn btn-outline">My Enrolled Courses &rarr;</a>
+                <a href="timetable.html" class="btn btn-outline">Weekly Timetable</a>
+            </div>
+        </div>
+
+        <!-- Search, Filter & Sort Controls -->
+        <div class="card" style="padding: 18px 22px;">
+            <div class="filter-bar">
+                <div class="search-input-wrap">
+                    <span class="search-icon" style="display: inline-flex; align-items: center;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </span>
+                    <input type="text" id="course-search-input" placeholder="Search by course code, title, or instructor..." oninput="filterAndRenderCourses()">
+                </div>
+
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <select id="filter-dept" onchange="filterAndRenderCourses()" aria-label="Filter by Department" style="padding: 9px 12px; font-size: 0.85rem;">
+                        <option value="ALL">All Departments</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Humanities">Humanities</option>
+                        <option value="Artificial Intelligence">AI &amp; Data Science</option>
+                    </select>
+
+                    <select id="filter-credits" onchange="filterAndRenderCourses()" aria-label="Filter by Credits" style="padding: 9px 12px; font-size: 0.85rem;">
+                        <option value="ALL">All Credits</option>
+                        <option value="2">2 Credits</option>
+                        <option value="3">3 Credits</option>
+                        <option value="4">4 Credits</option>
+                    </select>
+
+                    <select id="filter-availability" onchange="filterAndRenderCourses()" aria-label="Filter by Availability" style="padding: 9px 12px; font-size: 0.85rem;">
+                        <option value="ALL">All Availability</option>
+                        <option value="AVAILABLE">Open Seats Only</option>
+                        <option value="FULL">Waitlist Only (Full)</option>
+                    </select>
+
+                    <select id="filter-sort" onchange="filterAndRenderCourses()" aria-label="Sort Courses" style="padding: 9px 12px; font-size: 0.85rem;">
+                        <option value="CODE_ASC">Code (A &rarr; Z)</option>
+                        <option value="TITLE_ASC">Name (A &rarr; Z)</option>
+                        <option value="SEATS_DESC">Most Available Seats</option>
+                        <option value="CREDITS_DESC">Credits (High &rarr; Low)</option>
+                    </select>
+
+                    <div class="filter-tab-pills" style="padding: 3px;">
+                        <button type="button" id="btn-view-cards" class="filter-pill-btn active" onclick="setViewMode('cards')" style="padding: 6px 12px; font-size: 0.8rem;">Cards</button>
+                        <button type="button" id="btn-view-table" class="filter-pill-btn" onclick="setViewMode('table')" style="padding: 6px 12px; font-size: 0.8rem;">Table</button>
+                    </div>
+
+                    <span id="course-count-badge" class="badge badge-info" style="padding: 6px 12px;">Loading...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Catalog + Registration Workbench Split -->
+        <div class="catalog-workbench-layout">
+            <div>
+                <div id="courses-cards-container" class="courses-grid" style="margin-top: 0;">
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 60px 0; color: var(--text-secondary);">
+                        <span class="spinner" style="width: 24px; height: 24px;"></span>
+                        <div style="margin-top: 12px; font-weight: 600;">Loading course catalogue...</div>
+                    </div>
+                </div>
+
+                <div id="courses-table-container" class="card" style="display: none;">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Course &amp; Department</th>
+                                    <th>Credits</th>
+                                    <th>Schedule &amp; Instructor</th>
+                                    <th>Seats</th>
+                                    <th>Prerequisites</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="courses-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Registration Interface / Workbench Panel -->
+            <aside class="workbench-panel" id="registration-workbench">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-light);">
+                    <div>
+                        <h3 style="font-size: 1.08rem; font-weight: 800; color: var(--text-primary);">Registration Planner</h3>
+                        <p style="font-size: 0.78rem; color: var(--text-secondary);">Select courses to validate &amp; register</p>
+                    </div>
+                    <span class="badge badge-primary" id="wb-selected-badge">0 Selected</span>
+                </div>
+
+                <!-- Credit Calculation Summary -->
+                <div style="background: var(--bg-main); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; margin-bottom: 14px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px;">
+                        <span class="text-muted">Enrolled Credits</span>
+                        <strong id="wb-enrolled-credits">0 Cr</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px;">
+                        <span class="text-muted">Selected Credits</span>
+                        <strong id="wb-selected-credits" style="color: var(--accent-cyan);">+0 Cr</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.84rem; padding-top: 8px; border-top: 1px solid var(--border-light); font-weight: 800;">
+                        <span>Projected Total</span>
+                        <span id="wb-projected-credits">0 / 18 Cr</span>
+                    </div>
+                    <div class="progress-bar-wrapper" style="height: 8px; margin-top: 8px;">
+                        <div id="wb-credit-bar" class="progress-bar-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Validation Banners -->
+                <div id="wb-validation-box" style="margin-bottom: 14px;"></div>
+
+                <!-- Selected Courses List -->
+                <div id="wb-selected-list" style="margin-bottom: 16px;">
+                    <div style="text-align: center; padding: 24px 12px; border: 1px dashed var(--border); border-radius: var(--radius-md); color: var(--text-secondary); font-size: 0.82rem;">
+                        Click <strong>+ Select</strong> on any course card to check credits, prerequisites, and timetable conflicts before registering.
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <button type="button" id="btn-wb-confirm" class="btn btn-primary btn-block" onclick="openConfirmModal()" disabled>
+                        Confirm Registration &rarr;
+                    </button>
+                    <button type="button" id="btn-wb-clear" class="btn btn-ghost btn-sm btn-block" onclick="clearSelection()" style="display: none;">
+                        Clear Selected Courses
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Course Details, Syllabus & Prerequisite Modal -->
+    <div id="prereq-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <div>
+                    <h3 id="modal-course-title">Course Details</h3>
+                    <div style="display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap;">
+                        <span id="modal-course-code" class="badge badge-info">-</span>
+                        <span id="modal-course-dept" class="badge badge-purple">-</span>
+                        <span id="modal-course-credits" class="badge badge-primary">-</span>
+                    </div>
+                </div>
+                <button class="modal-close" onclick="closePrereqModal()" title="Close">&times;</button>
+            </div>
+
+            <div id="modal-body" style="padding: 4px 0;">
+                <p id="modal-course-desc" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 14px;"></p>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: var(--bg-main); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 16px; font-size: 0.85rem;">
+                    <div>
+                        <span class="text-muted" style="display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;">Instructor</span>
+                        <strong id="modal-course-instructor">-</strong>
+                    </div>
+                    <div>
+                        <span class="text-muted" style="display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;">Schedule</span>
+                        <strong id="modal-course-schedule">-</strong>
+                    </div>
+                </div>
+
+                <div id="modal-syllabus-section" class="form-group" style="display: none; margin-bottom: 16px;">
+                    <label>Course Syllabus</label>
+                    <ul id="modal-syllabus-list" class="syllabus-list"></ul>
+                </div>
+
+                <div class="form-group">
+                    <label>Direct Prerequisites</label>
+                    <div id="modal-direct-prereqs" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;"></div>
+                </div>
+
+                <div class="form-group" style="margin-top: 14px;">
+                    <label>All Required Prerequisites (Full Chain)</label>
+                    <div id="modal-all-prereqs" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;"></div>
+                </div>
+
+                <div id="modal-status-summary" style="margin-top: 16px; padding: 14px; background: var(--bg-main); border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 0.86rem;"></div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closePrereqModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Confirmation Modal -->
+    <div id="confirm-reg-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <div>
+                    <h3>Confirm Course Registration</h3>
+                    <p class="text-muted" style="font-size: 0.84rem; margin-top: 2px;">Review your selected courses before submitting</p>
+                </div>
+                <button class="modal-close" onclick="closeConfirmModal()" title="Close">&times;</button>
+            </div>
+
+            <div id="confirm-reg-summary" style="padding: 6px 0;"></div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeConfirmModal()">Cancel</button>
+                <button type="button" id="btn-execute-batch-enroll" class="btn btn-primary" onclick="executeBatchEnroll()">
+                    Submit Registration &rarr;
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        let allCourses = [];
+        let myRegistrations = [];
+        let selectedCourseIds = new Set();
+        let viewMode = 'cards';
+        let currentUser = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            currentUser = Session.requireAuth();
+            if (!currentUser) return;
+
+            const params = new URLSearchParams(window.location.search);
+            initHeader(params.get('mode') === 'register' ? 'register' : 'courses');
+
+            if (params.get('mode') === 'register') {
+                const heading = document.getElementById('catalog-page-heading');
+                if (heading) heading.textContent = 'Course Registration Workbench';
+                const wb = document.getElementById('registration-workbench');
+                if (wb) wb.style.borderColor = 'var(--primary)';
+            }
+
+            await loadCatalogData();
+        });
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            const cardsEl = document.getElementById('courses-cards-container');
+            const tableEl = document.getElementById('courses-table-container');
+            const btnCards = document.getElementById('btn-view-cards');
+            const btnTable = document.getElementById('btn-view-table');
+
+            if (mode === 'cards') {
+                cardsEl.style.display = 'grid';
+                tableEl.style.display = 'none';
+                btnCards.classList.add('active');
+                btnTable.classList.remove('active');
+            } else {
+                cardsEl.style.display = 'none';
+                tableEl.style.display = 'block';
+                btnTable.classList.add('active');
+                btnCards.classList.remove('active');
+            }
+            filterAndRenderCourses();
+        }
+
+        async function loadCatalogData() {
+            try {
+                // Verify user still exists in active DB (handles in-memory H2 restarts cleanly)
+                const profileCheck = await API.getProfile(currentUser.id);
+                if (!profileCheck.success) {
+                    Toast.warning('Session expired after server restart. Please sign in again.');
+                    Session.clear();
+                    setTimeout(() => window.location.href = 'login.html', 900);
+                    return;
+                }
+
+                const [coursesRes, regsRes] = await Promise.all([
+                    API.getAllCourses(),
+                    API.getStudentRegistrations(currentUser.id)
+                ]);
+
+                if (coursesRes.success && coursesRes.data) {
+                    allCourses = coursesRes.data;
+                } else {
+                    Toast.error(coursesRes.message || 'Failed to fetch course catalogue.');
+                }
+
+                if (regsRes.success && regsRes.data) {
+                    myRegistrations = regsRes.data;
+                }
+
+                // Remove already enrolled/waitlisted from selection
+                const activeIds = new Set(
+                    myRegistrations.filter(r => r.status === 'ENROLLED' || r.status === 'WAITLISTED').map(r => r.courseId)
+                );
+                selectedCourseIds.forEach(id => {
+                    if (activeIds.has(id)) selectedCourseIds.delete(id);
+                });
+
+                filterAndRenderCourses();
+                renderWorkbench();
+            } catch (err) {
+                console.error('Error fetching catalog:', err);
+                Toast.error('Network error loading courses.');
+            }
+        }
+
+        function toggleSelectCourse(courseId) {
+            if (selectedCourseIds.has(courseId)) {
+                selectedCourseIds.delete(courseId);
+            } else {
+                selectedCourseIds.add(courseId);
+            }
+            filterAndRenderCourses();
+            renderWorkbench();
+        }
+
+        function clearSelection() {
+            selectedCourseIds.clear();
+            filterAndRenderCourses();
+            renderWorkbench();
+        }
+
+        function getEnrolledCoursesObjects() {
+            const enrolledIds = new Set(
+                myRegistrations.filter(r => r.status === 'ENROLLED').map(r => r.courseId)
+            );
+            return allCourses.filter(c => enrolledIds.has(c.id));
+        }
+
+        let currentValidationError = '';
+
+        function validateCourseForStudent(course, enrolledCourses, selectedCourses) {
+            const enrolledCodes = new Set(enrolledCourses.map(c => c.courseCode));
+            const selectedCodes = new Set(selectedCourses.filter(c => c.id !== course.id).map(c => c.courseCode));
+
+            const missingPrereqs = [];
+            const plannedPrereqs = [];
+
+            (course.prerequisites || []).forEach(p => {
+                if (enrolledCodes.has(p)) return;
+                if (selectedCodes.has(p)) {
+                    plannedPrereqs.push(p);
+                } else {
+                    missingPrereqs.push(p);
+                }
+            });
+
+            const comparePool = [...enrolledCourses, ...selectedCourses.filter(c => c.id !== course.id)];
+            const conflicts = ScheduleUtils.findConflicts(course, comparePool);
+
+            return { missingPrereqs, plannedPrereqs, conflicts };
+        }
+
+        function sortCoursesByPrerequisites(courses) {
+            const codeMap = new Map(courses.map(c => [c.courseCode, c]));
+            const visited = new Set();
+            const sorted = [];
+
+            function visit(course) {
+                if (!course || visited.has(course.courseCode)) return;
+                visited.add(course.courseCode);
+                (course.prerequisites || []).forEach(pCode => {
+                    if (codeMap.has(pCode)) visit(codeMap.get(pCode));
+                });
+                sorted.push(course);
+            }
+
+            courses.forEach(c => visit(c));
+            return sorted;
+        }
+
+        function renderWorkbench() {
+            const enrolledCourses = getEnrolledCoursesObjects();
+            const enrolledCredits = enrolledCourses.reduce((sum, c) => sum + (c.credits || 0), 0);
+            const selectedCourses = allCourses.filter(c => selectedCourseIds.has(c.id));
+            const selectedCredits = selectedCourses.reduce((sum, c) => sum + (c.credits || 0), 0);
+            const projected = enrolledCredits + selectedCredits;
+            const maxCredits = 18;
+            const pct = Math.min(100, Math.round((projected / maxCredits) * 100));
+
+            document.getElementById('wb-selected-badge').textContent = `${selectedCourses.length} Selected`;
+            document.getElementById('wb-enrolled-credits').textContent = `${enrolledCredits} Cr`;
+            document.getElementById('wb-selected-credits').textContent = `+${selectedCredits} Cr`;
+            document.getElementById('wb-projected-credits').textContent = `${projected} / ${maxCredits} Cr`;
+            document.getElementById('wb-projected-credits').style.color = projected > maxCredits ? 'var(--danger)' : 'var(--text-primary)';
+
+            const bar = document.getElementById('wb-credit-bar');
+            bar.style.width = `${pct}%`;
+            bar.style.background = projected > maxCredits ? 'var(--danger)' : 'var(--cyan-gradient)';
+
+            const listEl = document.getElementById('wb-selected-list');
+            const valBox = document.getElementById('wb-validation-box');
+            const btnConfirm = document.getElementById('btn-wb-confirm');
+            const btnClear = document.getElementById('btn-wb-clear');
+
+            currentValidationError = '';
+
+            if (selectedCourses.length === 0) {
+                valBox.innerHTML = '';
+                listEl.innerHTML = `
+                    <div style="text-align: center; padding: 22px 12px; border: 1px dashed var(--border); border-radius: var(--radius-md); color: var(--text-secondary); font-size: 0.82rem;">
+                        Click <strong>+ Select</strong> on any course card to check credits, prerequisites, and timetable conflicts before registering.
+                    </div>
+                `;
+                btnConfirm.disabled = true;
+                btnConfirm.innerHTML = 'Select Courses to Confirm';
+                btnClear.style.display = 'none';
+                return;
+            }
+
+            btnConfirm.disabled = false;
+            btnClear.style.display = 'inline-flex';
+            const errorMessages = [];
+            const warningMessages = [];
+
+            if (projected > maxCredits) {
+                errorMessages.push(`Projected load (${projected} Cr) exceeds the 18 credit limit.`);
+            }
+
+            listEl.innerHTML = selectedCourses.map(c => {
+                const { missingPrereqs, plannedPrereqs, conflicts } = validateCourseForStudent(c, enrolledCourses, selectedCourses);
+                const isFull = (c.availableSeats || 0) <= 0;
+
+                if (missingPrereqs.length > 0) {
+                    errorMessages.push(`${c.courseCode} requires ${missingPrereqs.join(', ')}.`);
+                }
+
+                let statusHtml = '';
+                if (missingPrereqs.length > 0) {
+                    statusHtml += `<div style="font-size: 0.74rem; color: #F87171; margin-top: 4px;">Missing prerequisite: ${missingPrereqs.join(', ')}</div>`;
+                } else if (plannedPrereqs.length > 0) {
+                    statusHtml += `<div style="font-size: 0.74rem; color: var(--accent-cyan); margin-top: 4px;">Prerequisite (${plannedPrereqs.join(', ')}) included in selection</div>`;
+                } else {
+                    statusHtml += `<div style="font-size: 0.74rem; color: #4ADE80; margin-top: 4px;">Prerequisites met</div>`;
+                }
+
+                if (conflicts.length > 0) {
+                    statusHtml += `<div style="font-size: 0.74rem; color: #FBBF24; margin-top: 2px;">Timetable overlap with ${conflicts.join(', ')}</div>`;
+                    warningMessages.push(`${c.courseCode} overlaps with ${conflicts.join(', ')}`);
+                }
+
+                return `
+                    <div class="workbench-item">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+                            <div>
+                                <div style="font-weight: 700; font-size: 0.86rem; color: var(--text-primary);">
+                                    <span style="color: var(--accent-cyan);">${c.courseCode}</span> &bull; ${c.title}
+                                </div>
+                                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px;">
+                                    ${c.credits} Cr &bull; ${isFull ? '<span style="color: var(--warning);">Waitlist</span>' : `${c.availableSeats} seats open`}
+                                </div>
+                                ${statusHtml}
+                            </div>
+                            <button type="button" class="btn btn-ghost btn-sm" onclick="toggleSelectCourse(${c.id})" title="Remove" style="padding: 4px 8px; color: var(--text-secondary);">&times;</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (errorMessages.length > 0) {
+                currentValidationError = errorMessages[0];
+                valBox.innerHTML = `
+                    <div class="timetable-conflict-warning" style="padding: 10px 12px; font-size: 0.78rem; margin-bottom: 0;">
+                        <div><strong>Action Needed:</strong> ${errorMessages[0]}</div>
+                    </div>
+                `;
+                btnConfirm.innerHTML = 'Confirm Registration &rarr;';
+            } else if (warningMessages.length > 0) {
+                valBox.innerHTML = `
+                    <div style="background: var(--warning-bg); border: 1px solid var(--warning-border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.78rem; color: #FCD34D;">
+                        <strong>Schedule Notice:</strong> ${warningMessages[0]}
+                    </div>
+                `;
+                btnConfirm.innerHTML = `Confirm Registration (${selectedCourses.length}) &rarr;`;
+            } else {
+                valBox.innerHTML = `
+                    <div style="background: var(--success-bg); border: 1px solid var(--success-border); border-radius: var(--radius-sm); padding: 9px 12px; font-size: 0.78rem; color: #4ADE80;">
+                        All checks passed: prerequisites &amp; timetable clear.
+                    </div>
+                `;
+                btnConfirm.innerHTML = `Confirm Registration (${selectedCourses.length}) &rarr;`;
+            }
+        }
+
+        function openConfirmModal() {
+            const selectedCourses = allCourses.filter(c => selectedCourseIds.has(c.id));
+            if (selectedCourses.length === 0) {
+                Toast.info('Select at least one course using + Select first.');
+                return;
+            }
+            if (currentValidationError) {
+                Toast.error(currentValidationError);
+                return;
+            }
+
+            const ordered = sortCoursesByPrerequisites(selectedCourses);
+            const totalSelCr = ordered.reduce((s, c) => s + (c.credits || 0), 0);
+            const summary = document.getElementById('confirm-reg-summary');
+
+            summary.innerHTML = `
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px;">
+                    ${ordered.map(c => {
+                        const isFull = (c.availableSeats || 0) <= 0;
+                        return `
+                            <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-main); border: 1px solid var(--border); padding: 10px 12px; border-radius: var(--radius-sm);">
+                                <div>
+                                    <strong style="color: var(--accent-cyan);">${c.courseCode}</strong> &bull; ${c.title}
+                                    <div style="font-size: 0.76rem; color: var(--text-secondary);">${c.schedule || 'TBA'}</div>
+                                </div>
+                                <span class="badge ${isFull ? 'badge-warning' : 'badge-success'}">
+                                    ${isFull ? 'Waitlist' : `${c.credits} Cr`}
+                                </span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+                <div style="font-size: 0.86rem; color: var(--text-secondary);">
+                    Total Credits Being Added: <strong style="color: var(--text-primary);">${totalSelCr} Credits</strong>
+                </div>
+            `;
+            document.getElementById('confirm-reg-modal').style.display = 'flex';
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-reg-modal').style.display = 'none';
+        }
+
+        async function executeBatchEnroll() {
+            const selectedCourses = sortCoursesByPrerequisites(
+                allCourses.filter(c => selectedCourseIds.has(c.id))
+            );
+            if (selectedCourses.length === 0) return;
+
+            const btn = document.getElementById('btn-execute-batch-enroll');
+            setButtonLoading(btn, true, 'Submit Registration &rarr;', 'Registering...');
+
+            let successCount = 0;
+            for (const c of selectedCourses) {
+                try {
+                    const res = await API.enroll(currentUser.id, c.id);
+                    if (res.success && res.data) {
+                        successCount++;
+                        if (res.data.status === 'ENROLLED') {
+                            Toast.success(`Enrolled in ${c.courseCode}!`);
+                        } else if (res.data.status === 'WAITLISTED') {
+                            Toast.warning(`${c.courseCode} is full — added to waitlist #${res.data.queuePosition}.`);
+                        }
+                        selectedCourseIds.delete(c.id);
+                    } else {
+                        Toast.error(`${c.courseCode}: ${res.message || 'Registration failed'}`);
+                    }
+                } catch (err) {
+                    Toast.error(`Network error enrolling in ${c.courseCode}`);
+                }
+            }
+
+            setButtonLoading(btn, false, 'Submit Registration &rarr;');
+            closeConfirmModal();
+            if (successCount > 0) {
+                await loadCatalogData();
+            } else {
+                renderWorkbench();
+            }
+        }
+
+        function filterAndRenderCourses() {
+            const query = (document.getElementById('course-search-input').value || '').trim().toLowerCase();
+            const filterAvail = document.getElementById('filter-availability').value;
+            const filterDept = document.getElementById('filter-dept').value;
+            const filterCredits = document.getElementById('filter-credits').value;
+            const sortMode = document.getElementById('filter-sort').value;
+
+            const enrolledMap = new Map();
+            myRegistrations.forEach(reg => {
+                if (reg.status === 'ENROLLED' || reg.status === 'WAITLISTED') {
+                    enrolledMap.set(reg.courseCode, reg);
+                    enrolledMap.set(reg.courseId, reg);
+                }
+            });
+
+            let filtered = allCourses.filter(course => {
+                const matchesText = !query ||
+                    course.courseCode.toLowerCase().includes(query) ||
+                    course.title.toLowerCase().includes(query) ||
+                    (course.instructor && course.instructor.toLowerCase().includes(query)) ||
+                    (course.description && course.description.toLowerCase().includes(query));
+
+                if (!matchesText) return false;
+                if (filterDept !== 'ALL' && course.department !== filterDept) return false;
+                if (filterCredits !== 'ALL' && course.credits !== parseInt(filterCredits, 10)) return false;
+                if (filterAvail === 'AVAILABLE') return course.availableSeats > 0;
+                if (filterAvail === 'FULL') return course.availableSeats <= 0;
+                return true;
+            });
+
+            filtered.sort((a, b) => {
+                if (sortMode === 'SEATS_DESC') return (b.availableSeats || 0) - (a.availableSeats || 0);
+                if (sortMode === 'CREDITS_DESC') return (b.credits || 0) - (a.credits || 0);
+                if (sortMode === 'TITLE_ASC') return (a.title || '').localeCompare(b.title || '');
+                return a.courseCode.localeCompare(b.courseCode);
+            });
+
+            document.getElementById('course-count-badge').textContent = `${filtered.length} Courses`;
+
+            if (viewMode === 'cards') {
+                renderCardsView(filtered, enrolledMap);
+            } else {
+                renderTableView(filtered, enrolledMap);
+            }
+        }
+
+        function renderCardsView(courses, enrolledMap) {
+            const container = document.getElementById('courses-cards-container');
+            if (courses.length === 0) {
+                container.innerHTML = `
+                    <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 50px;">
+                        <h3>No Matching Courses</h3>
+                        <p class="text-muted" style="margin-top: 6px;">Adjust your search term or filter dropdowns.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = courses.map(course => {
+                const regInfo = enrolledMap.get(course.courseCode) || enrolledMap.get(course.id);
+                const isEnrolled = regInfo && regInfo.status === 'ENROLLED';
+                const isWaitlisted = regInfo && regInfo.status === 'WAITLISTED';
+                const isSelected = selectedCourseIds.has(course.id);
+
+                const cap = course.capacity || 1;
+                const enrolled = course.enrolledSeats || 0;
+                const avail = course.availableSeats != null ? course.availableSeats : (cap - enrolled);
+                const percent = Math.min(100, Math.round((enrolled / cap) * 100));
+
+                let barClass = '';
+                let statusBadge = '';
+                if (avail <= 0) {
+                    barClass = 'full';
+                    statusBadge = `<span class="badge badge-danger">Full</span>`;
+                } else if (percent >= 75) {
+                    barClass = 'warning';
+                    statusBadge = `<span class="badge badge-warning">${avail} Left</span>`;
+                } else {
+                    statusBadge = `<span class="badge badge-success">${avail} Open</span>`;
+                }
+
+                let prereqsBadge = '<span class="text-muted" style="font-size: 0.78rem;">None</span>';
+                if (course.prerequisites && course.prerequisites.length > 0) {
+                    prereqsBadge = `
+                        <div style="display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end;">
+                            ${course.prerequisites.map(p => `<span class="badge badge-secondary" style="font-size: 0.7rem;">${p}</span>`).join('')}
+                        </div>
+                    `;
+                }
+
+                let primaryBtn = '';
+                let selectBtn = '';
+                if (isEnrolled) {
+                    primaryBtn = `<button class="btn btn-outline btn-sm" disabled style="flex: 1; background: var(--success-bg); color: var(--success); border-color: var(--success-border);">Enrolled</button>`;
+                } else if (isWaitlisted) {
+                    primaryBtn = `<button class="btn btn-outline btn-sm" disabled style="flex: 1; background: var(--warning-bg); color: var(--warning); border-color: var(--warning-border);">Waitlisted #${regInfo.queuePosition || 1}</button>`;
+                } else {
+                    selectBtn = `
+                        <button type="button" class="btn btn-outline btn-sm" onclick="toggleSelectCourse(${course.id})" style="${isSelected ? 'border-color: var(--accent-cyan); color: var(--accent-cyan); background: var(--cyan-light);' : ''}">
+                            ${isSelected ? 'Selected &check;' : '+ Select'}
+                        </button>
+                    `;
+                    if (avail > 0) {
+                        primaryBtn = `<button class="btn btn-primary btn-sm" style="flex: 1;" id="btn-enroll-${course.id}" onclick="handleEnroll(${course.id}, '${course.courseCode}')">Enroll &rarr;</button>`;
+                    } else {
+                        primaryBtn = `<button class="btn btn-warning btn-sm" style="flex: 1;" id="btn-enroll-${course.id}" onclick="handleEnroll(${course.id}, '${course.courseCode}')">Waitlist &rarr;</button>`;
+                    }
+                }
+
+                return `
+                    <div class="course-card" style="${isSelected ? 'border-color: var(--accent-cyan);' : ''}">
+                        <div>
+                            <div class="course-card-header">
+                                <span class="course-code-pill">${course.courseCode}</span>
+                                <div style="display: flex; gap: 6px; align-items: center;">
+                                    <span class="badge badge-purple">${course.credits} Cr</span>
+                                    ${statusBadge}
+                                </div>
+                            </div>
+
+                            <h3 class="course-card-title">${course.title}</h3>
+                            <p class="course-card-desc">${course.description || 'Core college curriculum module.'}</p>
+
+                            <div class="course-meta-tags">
+                                <div class="course-meta-row"><span>Department</span><strong>${course.department || 'General'}</strong></div>
+                                <div class="course-meta-row"><span>Instructor</span><strong>${course.instructor || 'Faculty'}</strong></div>
+                                <div class="course-meta-row"><span>Schedule</span><strong>${course.schedule || 'TBA'}</strong></div>
+                                <div class="course-meta-row"><span>Prerequisites</span><div>${prereqsBadge}</div></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="margin-bottom: 14px;">
+                                <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-secondary); font-weight: 600;">
+                                    <span>Seats: ${enrolled} / ${cap}</span>
+                                    <span>${percent}% Filled</span>
+                                </div>
+                                <div class="seat-progress-container"><div class="seat-progress-bar ${barClass}" style="width: ${percent}%;"></div></div>
+                            </div>
+
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                ${primaryBtn}
+                                ${selectBtn}
+                                <button type="button" class="btn btn-ghost btn-sm" onclick="openPrereqModal('${course.courseCode}', '${escapeQuotes(course.title)}')" title="Syllabus & Details">Details</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTableView(courses, enrolledMap) {
+            const tbody = document.getElementById('courses-tbody');
+            if (courses.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 30px; color: var(--text-secondary);">No courses match your filters.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = courses.map(course => {
+                const regInfo = enrolledMap.get(course.courseCode) || enrolledMap.get(course.id);
+                const isEnrolled = regInfo && regInfo.status === 'ENROLLED';
+                const isWaitlisted = regInfo && regInfo.status === 'WAITLISTED';
+
+                const cap = course.capacity || 1;
+                const enrolled = course.enrolledSeats || 0;
+                const avail = course.availableSeats != null ? course.availableSeats : (cap - enrolled);
+                const percent = Math.min(100, Math.round((enrolled / cap) * 100));
+
+                let barClass = avail <= 0 ? 'full' : (percent >= 75 ? 'warning' : '');
+                let prereqHtml = (course.prerequisites && course.prerequisites.length > 0)
+                    ? course.prerequisites.map(p => `<span class="badge badge-secondary">${p}</span>`).join(' ')
+                    : '<span class="text-muted" style="font-size: 0.82rem;">None</span>';
+
+                const isSelected = selectedCourseIds.has(course.id);
+                let actionHtml = '';
+                if (isEnrolled) {
+                    actionHtml = `<span class="badge badge-success">Enrolled</span>`;
+                } else if (isWaitlisted) {
+                    actionHtml = `<span class="badge badge-warning">Waitlisted #${regInfo.queuePosition || 1}</span>`;
+                } else {
+                    const selectTableBtn = `<button type="button" class="btn btn-outline btn-sm" onclick="toggleSelectCourse(${course.id})" style="${isSelected ? 'border-color: var(--accent-cyan); color: var(--accent-cyan); background: var(--cyan-light);' : ''}">${isSelected ? 'Selected' : '+ Select'}</button>`;
+                    const enrollTableBtn = avail > 0
+                        ? `<button class="btn btn-primary btn-sm" id="btn-enroll-${course.id}" onclick="handleEnroll(${course.id}, '${course.courseCode}')">Enroll</button>`
+                        : `<button class="btn btn-warning btn-sm" id="btn-enroll-${course.id}" onclick="handleEnroll(${course.id}, '${course.courseCode}')">Waitlist</button>`;
+                    actionHtml = `${enrollTableBtn} ${selectTableBtn}`;
+                }
+
+                return `
+                    <tr>
+                        <td><strong style="color: var(--accent-cyan);">${course.courseCode}</strong></td>
+                        <td>
+                            <div style="font-weight: 700;">${course.title}</div>
+                            <div style="font-size: 0.78rem; color: var(--text-secondary);">${course.department || 'General'}</div>
+                        </td>
+                        <td><span class="badge badge-purple">${course.credits} Cr</span></td>
+                        <td>
+                            <div style="font-size: 0.84rem;">${course.schedule || 'TBA'}</div>
+                            <div style="font-size: 0.76rem; color: var(--text-secondary);">${course.instructor || 'Faculty'}</div>
+                        </td>
+                        <td>
+                            <div style="font-size: 0.8rem; display: flex; justify-content: space-between;">
+                                <span>${enrolled}/${cap}</span>
+                                <strong>${avail > 0 ? `${avail} open` : 'FULL'}</strong>
+                            </div>
+                            <div class="seat-progress-container"><div class="seat-progress-bar ${barClass}" style="width: ${percent}%;"></div></div>
+                        </td>
+                        <td>${prereqHtml}</td>
+                        <td style="text-align: right; white-space: nowrap;">
+                            <div style="display: inline-flex; gap: 6px;">
+                                ${actionHtml}
+                                <button class="btn btn-outline btn-sm" onclick="openPrereqModal('${course.courseCode}', '${escapeQuotes(course.title)}')">Details</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function handleEnroll(courseId, courseCode) {
+            const btn = document.getElementById(`btn-enroll-${courseId}`);
+            if (!currentUser) return;
+            setButtonLoading(btn, true, 'Enroll', 'Enrolling...');
+            try {
+                const res = await API.enroll(currentUser.id, courseId);
+                if (res.success && res.data) {
+                    if (res.data.status === 'ENROLLED') {
+                        Toast.success(`Successfully registered in ${courseCode}!`);
+                    } else if (res.data.status === 'WAITLISTED') {
+                        Toast.warning(`Course full! Added to waiting list at Queue Position #${res.data.queuePosition}.`);
+                    } else {
+                        Toast.info(res.message);
+                    }
+                    await loadCatalogData();
+                } else {
+                    Toast.error(res.message || `Failed to enroll in ${courseCode}.`);
+                }
+            } catch (err) {
+                Toast.error('Network error during registration request.');
+            } finally {
+                setButtonLoading(btn, false, 'Enroll &rarr;');
+            }
+        }
+
+        async function openPrereqModal(courseCode, courseTitle) {
+            const course = allCourses.find(c => c.courseCode === courseCode);
+            document.getElementById('modal-course-title').textContent = courseTitle;
+            document.getElementById('modal-course-code').textContent = courseCode;
+            document.getElementById('modal-course-dept').textContent = course?.department || 'General';
+            document.getElementById('modal-course-credits').textContent = `${course?.credits || 3} Credits`;
+            document.getElementById('modal-course-desc').textContent = course?.description || '';
+            document.getElementById('modal-course-instructor').textContent = course?.instructor || 'Department Faculty';
+            document.getElementById('modal-course-schedule').textContent = course?.schedule || 'TBA';
+
+            const sylSection = document.getElementById('modal-syllabus-section');
+            const sylList = document.getElementById('modal-syllabus-list');
+            if (course?.syllabus && course.syllabus.trim()) {
+                const units = course.syllabus.split('\n').map(u => u.trim()).filter(Boolean);
+                sylList.innerHTML = units.map(u => `<li><span style="width: 6px; height: 6px; border-radius: 50%; background: var(--accent-cyan); flex-shrink: 0;"></span><span>${u}</span></li>`).join('');
+                sylSection.style.display = 'flex';
+            } else {
+                sylSection.style.display = 'none';
+            }
+
+            const directBox = document.getElementById('modal-direct-prereqs');
+            const allBox = document.getElementById('modal-all-prereqs');
+            const summaryBox = document.getElementById('modal-status-summary');
+
+            directBox.innerHTML = '<span class="text-muted">Loading prerequisites...</span>';
+            allBox.innerHTML = '<span class="text-muted">Loading prerequisites...</span>';
+            summaryBox.innerHTML = 'Checking course prerequisite requirements...';
+            document.getElementById('prereq-modal').style.display = 'flex';
+
+            try {
+                const res = await API.getCoursePrerequisites(courseCode);
+                if (res.success && res.data) {
+                    const direct = Array.from(res.data.directPrerequisites || []);
+                    const all = Array.from(res.data.allTransitivePrerequisites || []);
+
+                    directBox.innerHTML = direct.length > 0
+                        ? direct.map(p => `<span class="badge badge-primary" style="font-size: 0.84rem; padding: 6px 12px;">${p}</span>`).join('')
+                        : '<span class="text-muted">None (Direct entry allowed)</span>';
+
+                    allBox.innerHTML = all.length > 0
+                        ? all.map(p => `<span class="badge badge-info" style="font-size: 0.84rem; padding: 6px 12px;">${p}</span>`).join('')
+                        : '<span class="text-muted">None</span>';
+
+                    const studentEnrolledCodes = new Set(
+                        myRegistrations.filter(r => r.status === 'ENROLLED').map(r => r.courseCode)
+                    );
+                    const missing = direct.filter(p => !studentEnrolledCodes.has(p));
+
+                    if (direct.length === 0) {
+                        summaryBox.innerHTML = `<strong>Prerequisite Status:</strong> <span style="color: var(--success); font-weight: 700;">Eligible to enroll immediately.</span>`;
+                    } else if (missing.length === 0) {
+                        summaryBox.innerHTML = `<strong>Prerequisite Status:</strong> <span style="color: var(--success); font-weight: 700;">All requirements satisfied!</span>`;
+                    } else {
+                        summaryBox.innerHTML = `<strong>Prerequisite Status:</strong> <span style="color: var(--danger); font-weight: 700;">Missing prerequisite(s): ${missing.join(', ')}.</span>`;
+                    }
+                }
+            } catch (e) {
+                directBox.innerHTML = '<span class="text-muted">Could not load prerequisites</span>';
+            }
+        }
+
+        function closePrereqModal() {
+            document.getElementById('prereq-modal').style.display = 'none';
+        }
+
+        function escapeQuotes(str) {
+            return (str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Console &bull; CourseCraft Midnight Pro</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="portal-shell">
+    <!-- Backdrop for mobile drawer -->
+    <div class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <!-- Admin Sidebar -->
+    <aside class="app-sidebar" id="app-sidebar">
+        <a href="admin.html" class="sidebar-brand">
+            <div class="brand-icon" style="background: var(--violet-gradient);">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+                <div class="brand-title">CourseCraft</div>
+                <div class="brand-subtitle" style="color: #C4B5FD;">Admin Console</div>
+            </div>
+        </a>
+
+        <nav class="sidebar-nav" aria-label="Admin navigation">
+            <div class="sidebar-section-label">Operations</div>
+            <button type="button" class="sidebar-link active" onclick="setAdminTab('overview')" id="tab-btn-overview">
+                <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                <span>Overview</span>
+            </button>
+            <button type="button" class="sidebar-link" onclick="setAdminTab('courses')" id="tab-btn-courses">
+                <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                <span>Course Management</span>
+            </button>
+            <button type="button" class="sidebar-link" onclick="setAdminTab('students')" id="tab-btn-students">
+                <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Student Directory</span>
+            </button>
+            <button type="button" class="sidebar-link" onclick="setAdminTab('registrations')" id="tab-btn-registrations">
+                <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>
+                <span>Registrations Audit</span>
+            </button>
+
+            <div class="sidebar-section-label">Portal</div>
+            <a href="dashboard.html" class="sidebar-link">
+                <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                <span>Student View</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user-card">
+                <div class="user-avatar-circle" style="background: var(--violet-gradient);">A</div>
+                <div>
+                    <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary);">System Admin</div>
+                    <div style="font-size: 0.72rem; color: #C4B5FD;">ADMIN001 &bull; Full Access</div>
+                </div>
+            </div>
+            <button type="button" class="sidebar-link sidebar-link-danger" onclick="logout()">
+                <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="portal-main-area">
+        <header class="portal-topbar">
+            <div class="topbar-left">
+                <button type="button" class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Toggle navigation">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                </button>
+                <div class="topbar-breadcrumb">
+                    <span class="muted">CourseCraft Admin</span>
+                    <span class="muted">/</span>
+                    <span id="admin-topbar-title">Overview</span>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <span class="header-health-pill"><span class="status-dot status-dot-active"></span> Live Database</span>
+                <button class="btn btn-primary btn-sm" onclick="openCourseModal()">+ Add Course</button>
+            </div>
+        </header>
+
+        <main class="main-wrapper">
+            <div class="hero-welcome-banner" style="background: linear-gradient(135deg, #172238 0%, #1e1b4b 70%, #2e1065 100%);">
+                <div style="position: relative; z-index: 2;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                        <span class="admin-badge-role">Campus Administrator</span>
+                        <span class="badge badge-success"><span class="status-dot status-dot-active"></span> System Operational</span>
+                    </div>
+                    <h2>University Academic Operations</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.94rem; margin-top: 4px;">
+                        Manage course catalogues, seat thresholds, student rosters, and live enrollment transactions.
+                    </p>
+                </div>
+                <div style="position: relative; z-index: 2;">
+                    <button class="btn btn-primary" onclick="openCourseModal()">+ Add New Course</button>
+                </div>
+            </div>
+
+            <!-- 4 Admin Metric Cards -->
+            <div class="metrics-grid">
+                <div class="metric-card color-enrolled" onclick="setAdminTab('students')">
+                    <span class="metric-card-arrow">&rarr;</span>
+                    <div class="metric-icon-wrapper metric-icon-blue">
+                        <svg class="svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <div class="metric-data">
+                        <span class="value" id="admin-stat-students">-</span>
+                        <span class="label">Total Accounts</span>
+                        <span class="sub-info">Registered student &amp; admin accounts</span>
+                    </div>
+                </div>
+
+                <div class="metric-card color-catalog" onclick="setAdminTab('courses')">
+                    <span class="metric-card-arrow">&rarr;</span>
+                    <div class="metric-icon-wrapper metric-icon-purple">
+                        <svg class="svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    </div>
+                    <div class="metric-data">
+                        <span class="value" id="admin-stat-courses">-</span>
+                        <span class="label">Published Courses</span>
+                        <span class="sub-info">Active catalogue offerings</span>
+                    </div>
+                </div>
+
+                <div class="metric-card color-credits" onclick="setAdminTab('registrations')">
+                    <span class="metric-card-arrow">&rarr;</span>
+                    <div class="metric-icon-wrapper metric-icon-green">
+                        <svg class="svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </div>
+                    <div class="metric-data">
+                        <span class="value" id="admin-stat-occupancy">-%</span>
+                        <span class="label">Campus Occupancy</span>
+                        <span class="sub-info" id="admin-stat-seat-detail">- / - Seats Filled</span>
+                    </div>
+                </div>
+
+                <div class="metric-card color-waitlist" onclick="setAdminTab('registrations')">
+                    <span class="metric-card-arrow">&rarr;</span>
+                    <div class="metric-icon-wrapper metric-icon-amber">
+                        <svg class="svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                    <div class="metric-data">
+                        <span class="value" id="admin-stat-waitlist">-</span>
+                        <span class="label">Waitlisted Entries</span>
+                        <span class="sub-info">Active waitlist queues</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Overview -->
+            <section id="section-overview">
+                <div class="card">
+                    <div style="margin-bottom: 16px;">
+                        <h3 style="font-size: 1.15rem; font-weight: 800;">Academic Department Distribution</h3>
+                        <p class="text-muted" style="font-size: 0.86rem;">Course offerings categorized by department</p>
+                    </div>
+                    <div id="dept-distribution-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px;"></div>
+                </div>
+            </section>
+
+            <!-- Section: Course Management -->
+            <section id="section-courses" style="display: none;">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
+                        <div>
+                            <h3 style="font-size: 1.18rem; font-weight: 800;">Course Catalogue Management</h3>
+                            <p class="text-muted" style="font-size: 0.86rem;">Create courses, adjust capacity limits, and update syllabi.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="openCourseModal()">+ Add Course</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Title</th>
+                                    <th>Department</th>
+                                    <th>Credits</th>
+                                    <th>Occupancy</th>
+                                    <th>Instructor</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-courses-tbody">
+                                <tr><td colspan="7" style="text-align: center; padding: 30px;">Loading courses...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: Student Roster -->
+            <section id="section-students" style="display: none;">
+                <div class="card">
+                    <div style="margin-bottom: 18px;">
+                        <h3 style="font-size: 1.18rem; font-weight: 800;">Student Accounts &amp; Rosters</h3>
+                        <p class="text-muted" style="font-size: 0.86rem;">Directory of registered students with live course load.</p>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Department</th>
+                                    <th>Semester</th>
+                                    <th>Enrolled</th>
+                                    <th>Waitlisted</th>
+                                    <th>Role</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-students-tbody">
+                                <tr><td colspan="8" style="text-align: center; padding: 30px;">Loading students...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: Registrations Audit -->
+            <section id="section-registrations" style="display: none;">
+                <div class="card">
+                    <div style="margin-bottom: 18px;">
+                        <h3 style="font-size: 1.18rem; font-weight: 800;">Live Registration Audit Log</h3>
+                        <p class="text-muted" style="font-size: 0.86rem;">Student enrollment transactions with administrative drop action.</p>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Student</th>
+                                    <th>Course</th>
+                                    <th>Status</th>
+                                    <th>Timestamp</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-registrations-tbody">
+                                <tr><td colspan="6" style="text-align: center; padding: 30px;">Loading audit logs...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: Add / Edit Course -->
+    <div id="course-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 620px;">
+            <div class="modal-header">
+                <div>
+                    <h3 id="course-modal-title">Add New Academic Course</h3>
+                    <p class="text-muted" style="font-size: 0.84rem;">Publish a course to the campus catalogue</p>
+                </div>
+                <button class="modal-close" onclick="closeCourseModal()">&times;</button>
+            </div>
+
+            <form id="course-modal-form" onsubmit="onSaveCourse(event)">
+                <input type="hidden" id="modal-course-id">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="mc-code">Course Code</label>
+                        <input type="text" id="mc-code" placeholder="e.g. CS205" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="mc-credits">Credits (1-6)</label>
+                        <input type="number" id="mc-credits" min="1" max="6" value="3" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="mc-title">Course Title</label>
+                    <input type="text" id="mc-title" placeholder="e.g. Computer Networks" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="mc-desc">Description</label>
+                    <textarea id="mc-desc" rows="2" placeholder="Brief course summary"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="mc-capacity">Seat Capacity</label>
+                        <input type="number" id="mc-capacity" min="1" max="300" value="30" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="mc-instructor">Lead Instructor</label>
+                        <input type="text" id="mc-instructor" placeholder="e.g. Dr. John von Neumann">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="mc-schedule">Schedule Slot</label>
+                        <input type="text" id="mc-schedule" placeholder="e.g. Mon/Wed 09:00 AM - 10:30 AM">
+                    </div>
+                    <div class="form-group">
+                        <label for="mc-department">Department</label>
+                        <select id="mc-department">
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Information Technology">Information Technology</option>
+                            <option value="Artificial Intelligence">Artificial Intelligence</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Humanities">Humanities</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="mc-prereqs">Prerequisite Course Codes (comma separated)</label>
+                    <input type="text" id="mc-prereqs" placeholder="e.g. CS101, MATH101">
+                    <span style="font-size: 0.76rem; color: var(--text-secondary);">Circular prerequisite dependencies are automatically prevented</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="mc-syllabus">Syllabus Outline (Optional)</label>
+                    <textarea id="mc-syllabus" rows="3" placeholder="Unit 1: Fundamentals&#10;Unit 2: Protocols..."></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeCourseModal()">Cancel</button>
+                    <button type="submit" id="btn-save-course-modal" class="btn btn-primary">Save Course &rarr;</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        let cachedCourses = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const admin = Session.requireAdmin();
+            if (!admin) return;
+
+            await loadAdminStats();
+            await loadCoursesTable();
+            await loadStudentsTable();
+            await loadRegistrationsTable();
+        });
+
+        function setAdminTab(tab) {
+            const titles = {
+                overview: 'Overview',
+                courses: 'Course Management',
+                students: 'Student Directory',
+                registrations: 'Registrations Audit'
+            };
+            ['overview', 'courses', 'students', 'registrations'].forEach(t => {
+                document.getElementById(`section-${t}`).style.display = t === tab ? 'block' : 'none';
+                document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tab);
+            });
+            document.getElementById('admin-topbar-title').textContent = titles[tab] || 'Overview';
+            toggleSidebar(false);
+        }
+
+        async function loadAdminStats() {
+            try {
+                const res = await API.getAdminStats();
+                if (res.success && res.data) {
+                    const d = res.data;
+                    document.getElementById('admin-stat-students').innerText = d.totalStudents;
+                    document.getElementById('admin-stat-courses').innerText = d.totalCourses;
+                    document.getElementById('admin-stat-occupancy').innerText = `${d.occupancyRate}%`;
+                    document.getElementById('admin-stat-seat-detail').innerText = `${d.totalSeatsFilled} / ${d.totalCapacity} Seats Filled`;
+                    document.getElementById('admin-stat-waitlist').innerText = d.totalWaitlisted;
+
+                    const deptBox = document.getElementById('dept-distribution-container');
+                    if (d.departmentDistribution) {
+                        deptBox.innerHTML = Object.entries(d.departmentDistribution).map(([dept, count]) => `
+                            <div style="background: var(--bg-main); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px;">
+                                <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-primary); margin-bottom: 4px;">${dept}</div>
+                                <div style="font-size: 1.45rem; font-weight: 800; color: var(--accent-cyan);">${count} Courses</div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (err) {
+                Toast.error('Failed to load administrator statistics');
+            }
+        }
+
+        async function loadCoursesTable() {
+            const tbody = document.getElementById('admin-courses-tbody');
+            try {
+                const res = await API.getAllCourses();
+                if (res.success && res.data) {
+                    cachedCourses = res.data;
+                    if (cachedCourses.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px;">No courses found.</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = cachedCourses.map(c => `
+                        <tr>
+                            <td><span class="course-code-pill">${c.courseCode}</span></td>
+                            <td>${c.title}</td>
+                            <td><span class="badge badge-secondary">${c.department || 'General'}</span></td>
+                            <td>${c.credits} cr</td>
+                            <td style="min-width: 140px;">
+                                <div style="font-size: 0.8rem; font-weight: 700; margin-bottom: 2px;">
+                                    ${c.enrolledSeats} / ${c.capacity} (${c.availableSeats} open)
+                                </div>
+                                <div class="occupancy-bar-container">
+                                    <div class="occupancy-bar-fill" style="width: ${Math.min(100, Math.round((c.enrolledSeats / c.capacity) * 100))}%; background: ${c.availableSeats === 0 ? 'var(--danger)' : 'var(--accent-cyan)'};"></div>
+                                </div>
+                            </td>
+                            <td>${c.instructor || 'Staff'}</td>
+                            <td>
+                                <div style="display: flex; gap: 8px;">
+                                    <button class="btn btn-outline btn-sm" onclick="editCourse(${c.id})">Edit</button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteCourse(${c.id}, '${c.courseCode}')">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--danger);">Error loading courses</td></tr>';
+            }
+        }
+
+        async function loadStudentsTable() {
+            const tbody = document.getElementById('admin-students-tbody');
+            try {
+                const res = await API.getAdminStudents();
+                if (res.success && res.data) {
+                    if (res.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 20px;">No students registered.</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = res.data.map(s => `
+                        <tr>
+                            <td><strong style="color: var(--accent-cyan);">${s.studentId}</strong></td>
+                            <td>${s.fullName}</td>
+                            <td>${s.email}</td>
+                            <td>${s.department || 'General'}</td>
+                            <td>Semester ${s.semester || 1}</td>
+                            <td><span class="badge badge-success">${s.enrolledCount} enrolled</span></td>
+                            <td><span class="badge ${s.waitlistCount > 0 ? 'badge-warning' : 'badge-secondary'}">${s.waitlistCount} waiting</span></td>
+                            <td><span class="badge ${s.role === 'ADMIN' ? 'badge-purple' : 'badge-secondary'}">${s.role}</span></td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--danger);">Error loading student directory</td></tr>';
+            }
+        }
+
+        async function loadRegistrationsTable() {
+            const tbody = document.getElementById('admin-registrations-tbody');
+            try {
+                const res = await API.getAdminRegistrations();
+                if (res.success && res.data) {
+                    if (res.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">No registration records.</td></tr>';
+                        return;
+                    }
+                    const badgeMap = { ENROLLED: 'badge-success', WAITLISTED: 'badge-warning', CANCELLED: 'badge-danger' };
+                    tbody.innerHTML = res.data.map(r => `
+                        <tr>
+                            <td>#${r.id}</td>
+                            <td><strong>${r.studentName}</strong> (${r.studentCode})</td>
+                            <td><strong style="color: var(--accent-cyan);">${r.courseCode}</strong> &bull; ${r.courseTitle}</td>
+                            <td><span class="badge ${badgeMap[r.status] || 'badge-secondary'}">${r.status}</span></td>
+                            <td>${r.registeredAt ? new Date(r.registeredAt).toLocaleString() : '-'}</td>
+                            <td>
+                                ${r.status !== 'CANCELLED'
+                                    ? `<button class="btn btn-danger btn-sm" onclick="dropRegByAdmin(${r.id}, '${r.studentCode}', '${r.courseCode}')">Drop Reg</button>`
+                                    : '<span style="color: var(--text-light); font-size: 0.8rem;">Cancelled</span>'}
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--danger);">Error loading registrations</td></tr>';
+            }
+        }
+
+        function openCourseModal(course = null) {
+            const modal = document.getElementById('course-modal');
+            const titleEl = document.getElementById('course-modal-title');
+            const form = document.getElementById('course-modal-form');
+            form.reset();
+
+            if (course) {
+                titleEl.innerText = `Edit Course: ${course.courseCode}`;
+                document.getElementById('modal-course-id').value = course.id;
+                document.getElementById('mc-code').value = course.courseCode;
+                document.getElementById('mc-code').disabled = true;
+                document.getElementById('mc-title').value = course.title || '';
+                document.getElementById('mc-desc').value = course.description || '';
+                document.getElementById('mc-credits').value = course.credits || 3;
+                document.getElementById('mc-capacity').value = course.capacity || 30;
+                document.getElementById('mc-instructor').value = course.instructor || '';
+                document.getElementById('mc-schedule').value = course.schedule || '';
+                document.getElementById('mc-department').value = course.department || 'Computer Science';
+                document.getElementById('mc-prereqs').value = (course.prerequisites || []).join(', ');
+                document.getElementById('mc-syllabus').value = course.syllabus || '';
+            } else {
+                titleEl.innerText = 'Add New Academic Course';
+                document.getElementById('modal-course-id').value = '';
+                document.getElementById('mc-code').disabled = false;
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeCourseModal() {
+            document.getElementById('course-modal').style.display = 'none';
+        }
+
+        function editCourse(id) {
+            const found = cachedCourses.find(c => c.id === id);
+            if (found) openCourseModal(found);
+        }
+
+        async function deleteCourse(id, code) {
+            if (!confirm(`Are you sure you want to permanently delete course ${code}?`)) return;
+            try {
+                const res = await API.deleteCourse(id);
+                if (res.success) {
+                    Toast.success(`Course ${code} deleted`);
+                    await loadCoursesTable();
+                    await loadAdminStats();
+                } else {
+                    Toast.error(res.message || 'Failed to delete course');
+                }
+            } catch (err) {
+                Toast.error('Server error deleting course');
+            }
+        }
+
+        async function dropRegByAdmin(id, studentCode, courseCode) {
+            if (!confirm(`Drop registration of ${studentCode} for course ${courseCode}?`)) return;
+            try {
+                const res = await API.dropRegistrationByAdmin(id);
+                if (res.success) {
+                    Toast.success(`Registration dropped for ${studentCode}`);
+                    await loadRegistrationsTable();
+                    await loadCoursesTable();
+                    await loadAdminStats();
+                } else {
+                    Toast.error(res.message || 'Failed to drop registration');
+                }
+            } catch (err) {
+                Toast.error('Error dropping registration');
+            }
+        }
+
+        async function onSaveCourse(e) {
+            e.preventDefault();
+            const id = document.getElementById('modal-course-id').value;
+            const prereqStr = document.getElementById('mc-prereqs').value.trim();
+            const prereqList = prereqStr ? prereqStr.split(',').map(s => s.trim().toUpperCase()).filter(Boolean) : [];
+
+            const data = {
+                courseCode: document.getElementById('mc-code').value.trim().toUpperCase(),
+                title: document.getElementById('mc-title').value.trim(),
+                description: document.getElementById('mc-desc').value.trim(),
+                credits: parseInt(document.getElementById('mc-credits').value, 10),
+                capacity: parseInt(document.getElementById('mc-capacity').value, 10),
+                instructor: document.getElementById('mc-instructor').value.trim(),
+                schedule: document.getElementById('mc-schedule').value.trim(),
+                department: document.getElementById('mc-department').value,
+                syllabus: document.getElementById('mc-syllabus').value.trim(),
+                prerequisiteCodes: prereqList
+            };
+
+            const btn = document.getElementById('btn-save-course-modal');
+            setButtonLoading(btn, true, 'Save Course &rarr;', 'Saving...');
+
+            try {
+                const res = id ? await API.updateCourse(id, data) : await API.createCourse(data);
+                if (res.success) {
+                    Toast.success(id ? 'Course updated successfully' : 'Course published successfully');
+                    closeCourseModal();
+                    await loadCoursesTable();
+                    await loadAdminStats();
+                } else {
+                    Toast.error(res.message || 'Failed to save course');
+                }
+            } catch (err) {
+                Toast.error('Server error saving course');
+            } finally {
+                setButtonLoading(btn, false, 'Save Course &rarr;');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CourseCraft &bull; Portal Authentication</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="landing-hero-bg auth-page-body">
+
+    <div class="auth-split-box">
+        <!-- Left Brand & Quick Demo Rail -->
+        <aside class="auth-sidebar-panel">
+            <div style="position: relative; z-index: 2;">
+                <a href="index.html" style="text-decoration: none; display: inline-flex; align-items: center; gap: 10px; margin-bottom: 18px;">
+                    <div class="landing-brand-icon" style="width: 38px; height: 38px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); box-shadow: none;">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                        </svg>
+                    </div>
+                    <span style="font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; color: #ffffff;">CourseCraft</span>
+                </a>
+
+                <h2 style="font-size: 1.35rem; font-weight: 800; line-height: 1.25; color: #ffffff; margin-bottom: 8px;">
+                    Academic Registration Portal
+                </h2>
+                <p style="font-size: 0.84rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 14px;">
+                    Real-time seat allocation, automated waitlists, and interactive semester planning.
+                </p>
+
+                <span id="health-badge" class="header-health-pill" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.18); color: #e2e8f0;">
+                    <span class="status-dot status-dot-active"></span> Connecting...
+                </span>
+            </div>
+
+            <!-- 1-Click Demo Logins -->
+            <div style="position: relative; z-index: 2; margin: 18px 0;">
+                <div style="font-size: 0.7rem; font-weight: 800; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    Quick Demo Accounts
+                </div>
+                <div class="auth-demo-stack">
+                    <button type="button" class="demo-pill-dark" onclick="fillDemo('STU1001', 'password123', 'student')">
+                        <span style="display: flex; align-items: center; gap: 8px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            Mausham (Student)
+                        </span>
+                        <span style="font-size: 0.72rem; color: #94a3b8;">STU1001</span>
+                    </button>
+                    <button type="button" class="demo-pill-dark" onclick="fillDemo('STU1002', 'password123', 'student')">
+                        <span style="display: flex; align-items: center; gap: 8px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            Aarav (Student)
+                        </span>
+                        <span style="font-size: 0.72rem; color: #94a3b8;">STU1002</span>
+                    </button>
+                    <button type="button" class="demo-pill-dark" onclick="fillDemo('ADMIN001', 'admin123', 'admin')">
+                        <span style="display: flex; align-items: center; gap: 8px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            System Admin
+                        </span>
+                        <span style="font-size: 0.72rem; color: #c4b5fd;">ADMIN001</span>
+                    </button>
+                </div>
+            </div>
+
+            <div style="position: relative; z-index: 2; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12);">
+                <a href="index.html" style="text-decoration: none; font-size: 0.82rem; color: #cbd5e1; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                    &larr; Back to CourseCraft Home
+                </a>
+            </div>
+        </aside>
+
+        <!-- Right Compact Auth Form Panel -->
+        <section class="auth-form-panel">
+            <div style="margin-bottom: 14px;">
+                <h2 id="auth-panel-heading" style="font-size: 1.35rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em;">Sign in to your account</h2>
+                <p id="auth-panel-sub" class="text-muted" style="font-size: 0.84rem; margin-top: 2px;">Access your courses, timetable, and notifications</p>
+            </div>
+
+            <!-- Segmented Auth Tabs -->
+            <div class="auth-tabs">
+                <button type="button" id="btn-tab-student" class="auth-tab-btn active" onclick="setAuthMode('student')">
+                    Student Login
+                </button>
+                <button type="button" id="btn-tab-admin" class="auth-tab-btn" onclick="setAuthMode('admin')">
+                    Admin Login
+                </button>
+                <button type="button" id="btn-tab-register" class="auth-tab-btn" onclick="setAuthMode('register')">
+                    Register Student
+                </button>
+            </div>
+
+            <!-- Login Form (Student & Admin) -->
+            <form id="form-login" onsubmit="onLogin(event)">
+                <div class="form-group">
+                    <label id="label-identifier" for="login-identifier">Student ID or College Email</label>
+                    <input type="text" id="login-identifier" placeholder="e.g. STU1001 or email@college.edu" value="STU1001" required>
+                    <span id="err-login-id" class="input-feedback"></span>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <div style="position: relative;">
+                        <input type="password" id="login-password" placeholder="Enter password" value="password123" style="width: 100%; padding-right: 42px;" required>
+                        <button type="button" onclick="togglePwdVisibility()" title="Show/Hide password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                    <span id="err-login-pwd" class="input-feedback"></span>
+                </div>
+                <button type="submit" id="btn-login-submit" class="btn btn-primary btn-block" style="padding: 12px; font-size: 0.92rem; margin-top: 8px; border-radius: 10px;">
+                    Sign In to Portal &rarr;
+                </button>
+            </form>
+
+            <!-- Compact 2-Column Registration Form (Fits inside viewport without scroll) -->
+            <form id="form-register" style="display: none;" onsubmit="onRegister(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reg-studentid">Student ID</label>
+                        <input type="text" id="reg-studentid" placeholder="e.g. STU1004" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-semester">Semester</label>
+                        <select id="reg-semester" required>
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                            <option value="3" selected>Semester 3</option>
+                            <option value="4">Semester 4</option>
+                            <option value="5">Semester 5</option>
+                            <option value="6">Semester 6</option>
+                            <option value="7">Semester 7</option>
+                            <option value="8">Semester 8</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reg-fullname">Full Name</label>
+                        <input type="text" id="reg-fullname" placeholder="e.g. Rohan Verma" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-email">College Email</label>
+                        <input type="email" id="reg-email" placeholder="e.g. rohan@college.edu" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reg-department">Department</label>
+                        <select id="reg-department" required>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Information Technology">Information Technology</option>
+                            <option value="Artificial Intelligence">AI &amp; Data Science</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Humanities">Humanities</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password">Create Password</label>
+                        <input type="password" id="reg-password" placeholder="Min 6 characters" minlength="6" required>
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-register-submit" class="btn btn-primary btn-block" style="padding: 12px; font-size: 0.92rem; margin-top: 6px; border-radius: 10px;">
+                    Complete Student Registration &rarr;
+                </button>
+            </form>
+        </section>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        let currentMode = 'student';
+
+        function togglePwdVisibility() {
+            const input = document.getElementById('login-password');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function setAuthMode(mode) {
+            currentMode = mode;
+            const btnStudent = document.getElementById('btn-tab-student');
+            const btnAdmin = document.getElementById('btn-tab-admin');
+            const btnReg = document.getElementById('btn-tab-register');
+            const formLogin = document.getElementById('form-login');
+            const formReg = document.getElementById('form-register');
+            const labelId = document.getElementById('label-identifier');
+            const inputId = document.getElementById('login-identifier');
+            const inputPwd = document.getElementById('login-password');
+            const btnSubmit = document.getElementById('btn-login-submit');
+            const heading = document.getElementById('auth-panel-heading');
+            const sub = document.getElementById('auth-panel-sub');
+
+            btnStudent.classList.toggle('active', mode === 'student');
+            btnAdmin.classList.toggle('active', mode === 'admin');
+            btnReg.classList.toggle('active', mode === 'register');
+
+            if (mode === 'register') {
+                formLogin.style.display = 'none';
+                formReg.style.display = 'block';
+                heading.innerText = 'Create student account';
+                sub.innerText = 'Register to browse courses and build your schedule';
+            } else {
+                formReg.style.display = 'none';
+                formLogin.style.display = 'block';
+
+                if (mode === 'admin') {
+                    heading.innerText = 'Administrator Sign In';
+                    sub.innerText = 'Manage campus courses, seats, and student rosters';
+                    labelId.innerText = 'Admin Username or Email';
+                    inputId.placeholder = 'e.g. ADMIN001 or admin@college.edu';
+                    inputId.value = 'ADMIN001';
+                    inputPwd.value = 'admin123';
+                    btnSubmit.innerHTML = 'Sign In to Admin Portal &rarr;';
+                } else {
+                    heading.innerText = 'Sign in to your account';
+                    sub.innerText = 'Access your courses, timetable, and notifications';
+                    labelId.innerText = 'Student ID or College Email';
+                    inputId.placeholder = 'e.g. STU1001 or email@college.edu';
+                    inputId.value = 'STU1001';
+                    inputPwd.value = 'password123';
+                    btnSubmit.innerHTML = 'Sign In to Portal &rarr;';
+                }
+            }
+        }
+
+        function fillDemo(id, pwd, mode) {
+            setAuthMode(mode);
+            document.getElementById('login-identifier').value = id;
+            document.getElementById('login-password').value = pwd;
+            Toast.info(`Autofilled demo account: ${id}`);
+        }
+
+        async function onLogin(e) {
+            e.preventDefault();
+            const identifier = document.getElementById('login-identifier').value.trim();
+            const password = document.getElementById('login-password').value;
+            const btn = document.getElementById('btn-login-submit');
+
+            if (!identifier || !password) {
+                Toast.error('Please enter both identifier and password');
+                return;
+            }
+
+            setButtonLoading(btn, true, 'Sign In to Portal &rarr;', 'Signing in...');
+
+            try {
+                const res = await API.login(identifier, password);
+                if (res.success && res.data) {
+                    Session.setUser(res.data.student);
+                    localStorage.setItem('college_reg_token', res.data.token);
+                    Toast.success(`Welcome back, ${res.data.student.fullName}!`);
+
+                    setTimeout(() => {
+                        if (res.data.student.role === 'ADMIN' || res.data.student.studentId === 'ADMIN001') {
+                            window.location.href = 'admin.html';
+                        } else {
+                            window.location.href = 'dashboard.html';
+                        }
+                    }, 450);
+                } else {
+                    Toast.error(res.message || 'Login failed. Please check your credentials.');
+                    setButtonLoading(btn, false, 'Sign In to Portal &rarr;');
+                }
+            } catch (err) {
+                Toast.error('Connection error with authentication server');
+                setButtonLoading(btn, false, 'Sign In to Portal &rarr;');
+            }
+        }
+
+        async function onRegister(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-register-submit');
+            const data = {
+                studentId: document.getElementById('reg-studentid').value.trim(),
+                fullName: document.getElementById('reg-fullname').value.trim(),
+                email: document.getElementById('reg-email').value.trim(),
+                department: document.getElementById('reg-department').value,
+                semester: parseInt(document.getElementById('reg-semester').value, 10),
+                password: document.getElementById('reg-password').value
+            };
+
+            setButtonLoading(btn, true, 'Complete Student Registration &rarr;', 'Creating profile...');
+
+            try {
+                const res = await API.register(data);
+                if (res.success && res.data) {
+                    Toast.success('Account created! Logging you in...');
+                    Session.setUser(res.data);
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 550);
+                } else {
+                    Toast.error(res.message || 'Registration failed');
+                    setButtonLoading(btn, false, 'Complete Student Registration &rarr;');
+                }
+            } catch (err) {
+                Toast.error('Connection error during registration');
+                setButtonLoading(btn, false, 'Complete Student Registration &rarr;');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('role') === 'admin') {
+                setAuthMode('admin');
+            } else if (params.get('tab') === 'register') {
+                setAuthMode('register');
+            }
+
+            API.getHealth().then(res => {
+                const badge = document.getElementById('health-badge');
+                if (!badge) return;
+                if (res.success) {
+                    badge.innerHTML = `<span class="status-dot status-dot-active"></span> Online &bull; ${res.data?.database || 'Connected'}`;
+                } else {
+                    badge.innerHTML = `<span class="status-dot" style="background:#ef4444;"></span> Offline`;
+                    badge.style.color = '#fca5a5';
+                }
+            }).catch(() => {});
+        });
+    </script>
+</body>
+</html>

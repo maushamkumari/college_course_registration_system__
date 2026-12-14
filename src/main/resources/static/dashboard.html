@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard &bull; CourseCraft Midnight Pro</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar & Topbar injected by api.js -->
+    <header class="app-header"></header>
+
+    <main class="main-wrapper">
+        <!-- Personalized Welcome Hero + Student Profile Overview -->
+        <div class="hero-welcome-banner">
+            <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap; position: relative; z-index: 2;">
+                <div class="user-avatar-circle" id="hero-avatar" style="width: 64px; height: 64px; font-size: 1.7rem; box-shadow: 0 10px 26px rgba(59, 130, 246, 0.35); border: 2px solid rgba(56, 189, 248, 0.45);">
+                    S
+                </div>
+                <div>
+                    <h2>Welcome back, <span id="dash-greeting-name" style="color: var(--accent-cyan);">Student</span></h2>
+                    <p style="color: var(--text-secondary); font-size: 0.94rem; margin-top: 2px;">
+                        Your Spring 2026 registration overview, deadlines, and live academic schedule.
+                    </p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 0.8rem;">
+                        <span class="badge badge-secondary" style="background: rgba(15, 23, 42, 0.65); color: var(--text-primary); padding: 5px 11px;">
+                            ID: <strong id="profile-id">-</strong>
+                        </span>
+                        <span class="badge badge-secondary" style="background: rgba(15, 23, 42, 0.65); color: var(--text-primary); padding: 5px 11px;">
+                            <strong id="profile-dept">-</strong>
+                        </span>
+                        <span class="badge badge-secondary" style="background: rgba(15, 23, 42, 0.65); color: var(--text-primary); padding: 5px 11px;">
+                            Semester <strong id="profile-sem">-</strong>
+                        </span>
+                        <span class="badge badge-success" style="padding: 5px 11px;">
+                            <span class="status-dot status-dot-active"></span> Active Standing
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; position: relative; z-index: 2;">
+                <a href="courses.html?mode=register" class="btn btn-primary">
+                    Course Registration &rarr;
+                </a>
+                <a href="timetable.html" class="btn btn-outline">
+                    Weekly Timetable
+                </a>
+            </div>
+        </div>
+
+        <!-- 4 Executive Statistic Cards -->
+        <div class="metrics-grid">
+            <a href="my-courses.html" class="metric-card color-enrolled" title="View registered courses">
+                <span class="metric-card-arrow">&rarr;</span>
+                <div class="metric-icon-wrapper metric-icon-blue">
+                    <svg class="svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                </div>
+                <div class="metric-data">
+                    <span class="value" id="stat-enrolled-count"><span class="skeleton skeleton-title"></span></span>
+                    <span class="label">Registered Courses</span>
+                    <span class="sub-info">Active semester enrollment</span>
+                </div>
+            </a>
+
+            <a href="courses.html" class="metric-card color-catalog" title="Browse available courses">
+                <span class="metric-card-arrow">&rarr;</span>
+                <div class="metric-icon-wrapper metric-icon-purple">
+                    <svg class="svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                </div>
+                <div class="metric-data">
+                    <span class="value" id="stat-catalog-count"><span class="skeleton skeleton-title"></span></span>
+                    <span class="label">Available Courses</span>
+                    <span class="sub-info" id="stat-open-seats-sub">Live catalog offerings</span>
+                </div>
+            </a>
+
+            <a href="my-courses.html" class="metric-card color-credits" title="Review enrolled credit load">
+                <span class="metric-card-arrow">&rarr;</span>
+                <div class="metric-icon-wrapper metric-icon-green">
+                    <svg class="svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="metric-data">
+                    <span class="value" id="stat-total-credits"><span class="skeleton skeleton-title"></span></span>
+                    <span class="label">Total Credit Hours</span>
+                    <span class="sub-info">Out of 18 credit limit</span>
+                </div>
+            </a>
+
+            <a href="my-courses.html#waitlist-section" class="metric-card color-waitlist" title="Check registration and waitlist status">
+                <span class="metric-card-arrow">&rarr;</span>
+                <div class="metric-icon-wrapper metric-icon-amber">
+                    <svg class="svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="metric-data">
+                    <span class="value" id="stat-reg-status" style="color: var(--success); font-size: 1.45rem;">Open</span>
+                    <span class="label">Registration Status</span>
+                    <span class="sub-info" id="stat-waitlist-sub">0 waitlisted courses</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Upcoming Deadlines & Recent Activities -->
+        <div class="dashboard-tri-grid">
+            <!-- Upcoming Deadlines -->
+            <div class="card" style="margin-bottom: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <div>
+                        <h3 style="font-size: 1.15rem; font-weight: 800;">Upcoming Deadlines</h3>
+                        <p class="text-muted" style="font-size: 0.84rem;">Registration windows &amp; academic milestones</p>
+                    </div>
+                    <a href="timetable.html?tab=calendar" class="btn btn-outline btn-sm">Calendar &rarr;</a>
+                </div>
+                <div id="dash-deadlines-list">
+                    <div style="text-align: center; padding: 24px; color: var(--text-secondary); font-size: 0.86rem;">
+                        Loading deadlines...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="card" style="margin-bottom: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <div>
+                        <h3 style="font-size: 1.15rem; font-weight: 800;">Recent Activities</h3>
+                        <p class="text-muted" style="font-size: 0.84rem;">Latest enrollment &amp; waitlist events</p>
+                    </div>
+                    <a href="notifications.html" class="btn btn-outline btn-sm">All Alerts &rarr;</a>
+                </div>
+                <div id="dash-activities-list">
+                    <div style="text-align: center; padding: 24px; color: var(--text-secondary); font-size: 0.86rem;">
+                        Loading recent activity...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Split Grid: Credit Progress + Schedule Preview -->
+        <div class="dashboard-split-grid">
+            <div class="academic-progress-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h3 style="font-size: 1.15rem; font-weight: 800;">Credit Load &amp; Curriculum</h3>
+                        <p class="text-muted" style="font-size: 0.84rem;">Semester credit allocation and recommended path</p>
+                    </div>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <span id="progress-enrolled-badge" class="badge badge-success">0 Enrolled</span>
+                        <span id="progress-waitlist-badge" class="badge badge-warning">0 Waitlisted</span>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px; background: var(--bg-main); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 700; margin-bottom: 4px;">
+                        <span>Registered Credit Hours</span>
+                        <span id="progress-credits-text" style="color: var(--accent-cyan);">0 / 18 Credits (0%)</span>
+                    </div>
+                    <div class="progress-bar-wrapper">
+                        <div id="credit-progress-bar-fill" class="progress-bar-fill" style="width: 0%;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--text-secondary); margin-top: 8px;">
+                        <span>Maximum Load: 18 Credits</span>
+                        <span id="progress-remaining-credits" style="font-weight: 700; color: var(--text-primary);">18 Credits Remaining</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 style="font-size: 0.92rem; font-weight: 700; margin-bottom: 4px;">Recommended Course Sequence</h4>
+                    <p class="text-muted" style="font-size: 0.8rem; margin-bottom: 8px;">Prerequisite order from foundational to advanced:</p>
+                    <div id="topological-sequence-box" class="curriculum-pipeline">
+                        <span class="text-muted">Loading sequence...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <div>
+                            <h3 style="font-size: 1.15rem; font-weight: 800;">Schedule Preview</h3>
+                            <p class="text-muted" style="font-size: 0.84rem;">Your active lectures &amp; waitlists</p>
+                        </div>
+                        <a href="timetable.html" class="btn btn-outline btn-sm">Timetable &rarr;</a>
+                    </div>
+                    <div id="dashboard-schedule-preview">
+                        <div style="text-align: center; padding: 28px 12px; color: var(--text-secondary); font-size: 0.86rem;">Loading schedule...</div>
+                    </div>
+                </div>
+                <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem;">
+                    <span class="text-muted">Manage enrolled courses</span>
+                    <a href="my-courses.html" style="color: var(--accent-cyan); font-weight: 700; text-decoration: none;">My Courses &rarr;</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommended Courses Section -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <h3 style="font-size: 1.18rem; font-weight: 800;">Recommended Courses</h3>
+                    <p class="text-muted" style="font-size: 0.86rem;">Open catalog offerings available for instant registration</p>
+                </div>
+                <a href="courses.html" class="btn btn-outline btn-sm">Browse All Courses &rarr;</a>
+            </div>
+            <div id="featured-courses-container" class="featured-courses-grid">
+                <div style="grid-column: 1 / -1; text-align: center; padding: 36px; color: var(--text-secondary);">
+                    <span class="spinner" style="width: 22px; height: 22px;"></span>
+                    <div style="margin-top: 10px;">Loading courses...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        let currentUser = null;
+        let cachedCourses = [];
+        let cachedRegistrations = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            currentUser = Session.requireAuth();
+            if (!currentUser) return;
+
+            initHeader('dashboard');
+            loadDashboardDetails(currentUser);
+        });
+
+        function animateCounter(elementId, targetValue, duration = 650) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const end = parseInt(targetValue, 10) || 0;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || end === 0) {
+                el.textContent = end;
+                return;
+            }
+            const startTime = performance.now();
+            function update(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.round(end * ease);
+                if (progress < 1) requestAnimationFrame(update);
+                else el.textContent = end;
+            }
+            requestAnimationFrame(update);
+        }
+
+        async function loadDashboardDetails(user) {
+            document.getElementById('dash-greeting-name').textContent = user.fullName || 'Student';
+            document.getElementById('profile-id').textContent = user.studentId || '-';
+            document.getElementById('profile-dept').textContent = user.department || 'General';
+            document.getElementById('profile-sem').textContent = user.semester || '1';
+
+            const initial = (user.fullName || 'S').charAt(0).toUpperCase();
+            const heroAvatar = document.getElementById('hero-avatar');
+            if (heroAvatar) heroAvatar.textContent = initial;
+
+            try {
+                const [coursesRes, regsRes, seqRes, notifRes] = await Promise.all([
+                    API.getAllCourses(),
+                    API.getStudentRegistrations(user.id),
+                    API.getCurriculumSequence(),
+                    API.getNotifications(user.id).catch(() => ({ success: false, data: [] }))
+                ]);
+
+                cachedCourses = (coursesRes.success && coursesRes.data) ? coursesRes.data : [];
+                cachedRegistrations = (regsRes.success && regsRes.data) ? regsRes.data : [];
+                const notifications = (notifRes.success && notifRes.data) ? notifRes.data : [];
+
+                const openCount = cachedCourses.filter(c => (c.availableSeats || 0) > 0).length;
+                animateCounter('stat-catalog-count', cachedCourses.length);
+                document.getElementById('stat-open-seats-sub').textContent = `${openCount} courses with open seats`;
+
+                const enrolled = cachedRegistrations.filter(r => r.status === 'ENROLLED');
+                const waitlisted = cachedRegistrations.filter(r => r.status === 'WAITLISTED');
+
+                animateCounter('stat-enrolled-count', enrolled.length);
+                document.getElementById('stat-waitlist-sub').textContent =
+                    waitlisted.length > 0 ? `${waitlisted.length} course(s) waitlisted` : 'Eligible & active window';
+
+                const enrolledCourseIds = new Set(enrolled.map(r => r.courseId));
+                const courseMap = new Map(cachedCourses.map(c => [c.id, c]));
+                let credits = 0;
+                cachedCourses.forEach(c => {
+                    if (enrolledCourseIds.has(c.id)) credits += (c.credits || 0);
+                });
+                animateCounter('stat-total-credits', credits);
+
+                const statusEl = document.getElementById('stat-reg-status');
+                if (credits >= 18) {
+                    statusEl.textContent = 'Max Load';
+                    statusEl.style.color = 'var(--warning)';
+                } else {
+                    statusEl.textContent = 'Open';
+                    statusEl.style.color = 'var(--success)';
+                }
+
+                const maxCredits = 18;
+                const creditPercent = Math.min(100, Math.round((credits / maxCredits) * 100));
+                const remaining = Math.max(0, maxCredits - credits);
+
+                document.getElementById('progress-credits-text').textContent = `${credits} / ${maxCredits} Credits (${creditPercent}%)`;
+                document.getElementById('credit-progress-bar-fill').style.width = `${creditPercent}%`;
+                document.getElementById('progress-enrolled-badge').textContent = `${enrolled.length} Enrolled`;
+                document.getElementById('progress-waitlist-badge').textContent = `${waitlisted.length} Waitlisted`;
+                document.getElementById('progress-remaining-credits').textContent = `${remaining} Credits Remaining`;
+
+                renderDeadlines(cachedCourses);
+                renderRecentActivities(notifications, cachedRegistrations);
+                renderSchedulePreview(enrolled, waitlisted, courseMap);
+                renderFeaturedCourses(cachedCourses, cachedRegistrations);
+
+                if (seqRes.success && seqRes.data) {
+                    const box = document.getElementById('topological-sequence-box');
+                    box.innerHTML = seqRes.data.map((code, idx) => `
+                        <div class="curriculum-step">
+                            <span class="curriculum-step-num">${idx + 1}</span>
+                            <strong>${code}</strong>
+                        </div>
+                        ${idx < seqRes.data.length - 1 ? '<span class="curriculum-arrow">&rarr;</span>' : ''}
+                    `).join('');
+                }
+            } catch (err) {
+                console.error('Error loading dashboard data:', err);
+                Toast.error('Could not load complete dashboard data from backend');
+            }
+        }
+
+        function renderDeadlines(courses) {
+            const box = document.getElementById('dash-deadlines-list');
+            const withDeadlines = courses
+                .filter(c => c.registrationDeadline)
+                .sort((a, b) => new Date(a.registrationDeadline) - new Date(b.registrationDeadline));
+
+            const nearestDate = withDeadlines.length > 0
+                ? new Date(withDeadlines[0].registrationDeadline).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })
+                : 'Feb 14, 2026';
+
+            const items = [
+                {
+                    title: 'Course Registration Close',
+                    detail: `${withDeadlines.length || courses.length} courses accepting enrollment`,
+                    date: nearestDate,
+                    badge: 'badge-info',
+                    label: 'Upcoming'
+                },
+                {
+                    title: 'Add / Drop Period Ends',
+                    detail: 'Last day for penalty-free schedule changes',
+                    date: 'Feb 21, 2026',
+                    badge: 'badge-warning',
+                    label: 'Important'
+                },
+                {
+                    title: 'Waitlist Auto-Promotion Cutoff',
+                    detail: 'Automated queue promotions finalize',
+                    date: 'Feb 25, 2026',
+                    badge: 'badge-purple',
+                    label: 'Waitlist'
+                }
+            ];
+
+            box.innerHTML = items.map(d => `
+                <div class="schedule-preview-item">
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-primary);">${d.title}</div>
+                        <div style="font-size: 0.76rem; color: var(--text-secondary); margin-top: 2px;">${d.detail} &bull; ${d.date}</div>
+                    </div>
+                    <span class="badge ${d.badge}">${d.label}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderRecentActivities(notifications, registrations) {
+            const box = document.getElementById('dash-activities-list');
+
+            if (notifications.length > 0) {
+                const top = notifications.slice(0, 3);
+                const badgeMap = { ENROLLMENT: 'badge-success', WAITLIST: 'badge-warning', DROP: 'badge-danger', INFO: 'badge-info' };
+                box.innerHTML = top.map(n => `
+                    <div class="schedule-preview-item">
+                        <div style="min-width: 0;">
+                            <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${n.title}</div>
+                            <div style="font-size: 0.76rem; color: var(--text-secondary); margin-top: 2px;">
+                                ${n.createdAt ? new Date(n.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Recent'}
+                            </div>
+                        </div>
+                        <span class="badge ${badgeMap[n.type] || 'badge-info'}">${n.type || 'INFO'}</span>
+                    </div>
+                `).join('');
+                return;
+            }
+
+            if (registrations.length > 0) {
+                box.innerHTML = registrations.slice(0, 3).map(r => `
+                    <div class="schedule-preview-item">
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-primary);">${r.courseCode} &bull; ${r.courseTitle}</div>
+                            <div style="font-size: 0.76rem; color: var(--text-secondary); margin-top: 2px;">
+                                ${r.registeredAt ? new Date(r.registeredAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Recent'}
+                            </div>
+                        </div>
+                        <span class="badge ${r.status === 'ENROLLED' ? 'badge-success' : r.status === 'WAITLISTED' ? 'badge-warning' : 'badge-danger'}">${r.status}</span>
+                    </div>
+                `).join('');
+                return;
+            }
+
+            box.innerHTML = `
+                <div style="text-align: center; padding: 26px 14px; background: var(--bg-main); border: 1px dashed var(--border); border-radius: var(--radius-md);">
+                    <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-primary);">No recent activity yet</div>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">Enroll in a course to see registration confirmations here.</p>
+                </div>
+            `;
+        }
+
+        function renderSchedulePreview(enrolled, waitlisted, courseMap) {
+            const box = document.getElementById('dashboard-schedule-preview');
+            const items = [...enrolled, ...waitlisted].slice(0, 4);
+            if (items.length === 0) {
+                box.innerHTML = `
+                    <div style="text-align: center; padding: 28px 14px; background: var(--bg-main); border: 1px dashed var(--border); border-radius: var(--radius-md);">
+                        <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">No active courses yet</div>
+                        <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px;">Use Course Registration to enroll in your classes.</p>
+                        <a href="courses.html?mode=register" class="btn btn-primary btn-sm">Start Registration &rarr;</a>
+                    </div>
+                `;
+                return;
+            }
+
+            box.innerHTML = items.map(reg => {
+                const c = courseMap.get(reg.courseId) || {};
+                const isWait = reg.status === 'WAITLISTED';
+                return `
+                    <div class="schedule-preview-item">
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-primary);">
+                                <span style="color: var(--accent-cyan);">${reg.courseCode}</span> &bull; ${reg.courseTitle}
+                            </div>
+                            <div style="font-size: 0.76rem; color: var(--text-secondary); margin-top: 2px;">
+                                ${c.schedule || 'Schedule TBA'} &bull; ${c.instructor || 'Faculty'}
+                            </div>
+                        </div>
+                        <span class="badge ${isWait ? 'badge-warning' : 'badge-success'}">
+                            ${isWait ? `Waitlist #${reg.queuePosition || 1}` : 'Enrolled'}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderFeaturedCourses(courses, registrations) {
+            const container = document.getElementById('featured-courses-container');
+            const enrolledIds = new Set(registrations.filter(r => r.status === 'ENROLLED').map(r => r.courseId));
+            const waitlistedIds = new Set(registrations.filter(r => r.status === 'WAITLISTED').map(r => r.courseId));
+            const featured = courses.slice(0, 3);
+
+            if (featured.length === 0) {
+                container.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 30px; color: var(--text-secondary);">No courses available at this time.</div>`;
+                return;
+            }
+
+            container.innerHTML = featured.map(course => {
+                const isEnrolled = enrolledIds.has(course.id);
+                const isWaitlisted = waitlistedIds.has(course.id);
+                const cap = course.capacity || 1;
+                const enrolled = course.enrolledSeats || 0;
+                const avail = course.availableSeats != null ? course.availableSeats : (cap - enrolled);
+                const percent = Math.min(100, Math.round((enrolled / cap) * 100));
+
+                let barClass = '';
+                let statusBadge = '';
+                if (avail <= 0) {
+                    barClass = 'full';
+                    statusBadge = '<span class="badge badge-danger">FULL</span>';
+                } else if (percent >= 75) {
+                    barClass = 'warning';
+                    statusBadge = `<span class="badge badge-warning">${avail} Left</span>`;
+                } else {
+                    statusBadge = `<span class="badge badge-success">${avail} Open</span>`;
+                }
+
+                let actionBtn = '';
+                if (isEnrolled) {
+                    actionBtn = `<button class="btn btn-outline btn-sm btn-block" disabled style="background: var(--success-bg); color: var(--success); border-color: var(--success-border);">Enrolled</button>`;
+                } else if (isWaitlisted) {
+                    actionBtn = `<button class="btn btn-outline btn-sm btn-block" disabled style="background: var(--warning-bg); color: var(--warning); border-color: var(--warning-border);">Waitlisted</button>`;
+                } else if (avail > 0) {
+                    actionBtn = `<button class="btn btn-primary btn-sm btn-block" id="btn-feat-enroll-${course.id}" onclick="handleDashboardEnroll(${course.id}, '${course.courseCode}')">Enroll Now &rarr;</button>`;
+                } else {
+                    actionBtn = `<button class="btn btn-warning btn-sm btn-block" id="btn-feat-enroll-${course.id}" onclick="handleDashboardEnroll(${course.id}, '${course.courseCode}')">Join Waitlist &rarr;</button>`;
+                }
+
+                return `
+                    <div class="featured-course-card">
+                        <div>
+                            <div class="featured-course-header">
+                                <span class="course-code-pill">${course.courseCode}</span>
+                                <div style="display: flex; gap: 6px; align-items: center;">
+                                    <span class="badge badge-purple">${course.credits} Cr</span>
+                                    ${statusBadge}
+                                </div>
+                            </div>
+                            <h4 class="featured-course-title">${course.title}</h4>
+                            <p class="featured-course-desc">${course.description || 'Core curriculum course.'}</p>
+                            <div class="course-meta-tags">
+                                <div class="course-meta-row"><span>Instructor</span><strong>${course.instructor || 'Faculty'}</strong></div>
+                                <div class="course-meta-row"><span>Schedule</span><strong>${course.schedule || 'TBA'}</strong></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="margin-bottom: 12px;">
+                                <div style="display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--text-secondary); font-weight: 600;">
+                                    <span>Seats: ${enrolled} / ${cap}</span>
+                                    <span>${percent}% Filled</span>
+                                </div>
+                                <div class="seat-progress-container"><div class="seat-progress-bar ${barClass}" style="width: ${percent}%;"></div></div>
+                            </div>
+                            ${actionBtn}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function handleDashboardEnroll(courseId, courseCode) {
+            const btn = document.getElementById(`btn-feat-enroll-${courseId}`);
+            if (!currentUser) return;
+            setButtonLoading(btn, true, 'Enroll Now', 'Enrolling...');
+            try {
+                const res = await API.enroll(currentUser.id, courseId);
+                if (res.success && res.data) {
+                    if (res.data.status === 'ENROLLED') {
+                        Toast.success(`Successfully enrolled in ${courseCode}!`);
+                    } else if (res.data.status === 'WAITLISTED') {
+                        Toast.warning(`Course full! Added to waiting list at Position #${res.data.queuePosition}.`);
+                    } else {
+                        Toast.info(res.message);
+                    }
+                    await loadDashboardDetails(currentUser);
+                } else {
+                    Toast.error(res.message || `Failed to enroll in ${courseCode}.`);
+                }
+            } catch (err) {
+                Toast.error('Network error during enrollment.');
+            } finally {
+                setButtonLoading(btn, false, 'Enroll Now &rarr;');
+            }
+        }
+    </script>
+</body>
+</html>

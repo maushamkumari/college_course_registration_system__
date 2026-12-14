@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CourseCraft &bull; Modern College Course Registration System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Landing Navigation -->
+    <header class="landing-header">
+        <div class="landing-nav-container">
+            <a href="index.html" class="landing-brand">
+                <div class="landing-brand-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                    </svg>
+                </div>
+                <span>CourseCraft</span>
+            </a>
+
+            <nav class="landing-nav-links">
+                <a href="#benefits" class="landing-nav-link">Features</a>
+                <a href="#how-it-works" class="landing-nav-link">How It Works</a>
+                <a href="#featured" class="landing-nav-link">Courses</a>
+                <a href="login.html" class="btn btn-outline btn-sm" style="border-radius: var(--radius-full); padding: 9px 18px;">Sign In</a>
+                <a href="login.html?tab=register" class="btn btn-primary btn-sm" style="border-radius: var(--radius-full); padding: 9px 20px;">Get Started &rarr;</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section with Ambient Mesh -->
+    <div class="landing-hero-bg">
+        <section class="hero-section">
+            <div class="hero-pill-badge">
+                <span class="hero-pill-dot"></span>
+                Spring 2026 Academic Registration Now Open
+            </div>
+
+            <h1 class="hero-title">
+                Your Next Chapter <br><span class="hero-gradient-text">Starts Right Here.</span>
+            </h1>
+
+            <p class="hero-subtitle">
+                An intelligent, lightning-fast college course planning and registration platform. Real-time seat allocation, automated waitlists, and interactive timetable scheduling built for modern universities.
+            </p>
+
+            <div class="hero-actions">
+                <a href="login.html" class="btn btn-primary" style="padding: 14px 30px; font-size: 1rem; border-radius: var(--radius-full);">
+                    Launch Student Portal &rarr;
+                </a>
+                <a href="#featured" class="btn btn-outline" style="padding: 14px 28px; font-size: 1rem; border-radius: var(--radius-full);">
+                    Browse Course Catalog
+                </a>
+                <a href="login.html?role=admin" class="btn btn-ghost" style="padding: 14px 22px; font-size: 0.95rem;">
+                    Administrator Login &rarr;
+                </a>
+            </div>
+
+            <!-- Interactive Portal Showcase Mockup -->
+            <div class="hero-showcase-card">
+                <div class="hero-showcase-topbar">
+                    <div class="hero-showcase-dots">
+                        <span style="background: #f87171;"></span>
+                        <span style="background: #fbbf24;"></span>
+                        <span style="background: #34d399;"></span>
+                    </div>
+                    <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); background: var(--bg-main); border: 1px solid var(--border); padding: 4px 14px; border-radius: 999px;">
+                        coursecraft.university.edu / dashboard
+                    </div>
+                    <span class="badge badge-success" style="font-size: 0.72rem;">
+                        <span class="status-dot status-dot-active"></span> Real-Time Sync
+                    </span>
+                </div>
+
+                <div class="hero-showcase-grid">
+                    <div class="showcase-mini-panel">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <span style="font-size: 0.84rem; font-weight: 800; color: var(--text-primary);">Active Semester Schedule</span>
+                            <span class="badge badge-primary">14 / 18 Credits</span>
+                        </div>
+                        <div class="schedule-preview-item">
+                            <div>
+                                <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-primary);"><span style="color: var(--accent-cyan);">CS201</span> &bull; Data Structures</div>
+                                <div style="font-size: 0.76rem; color: var(--text-secondary);">Mon / Wed / Fri &bull; 11:00 AM</div>
+                            </div>
+                            <span class="badge badge-success">Enrolled</span>
+                        </div>
+                        <div class="schedule-preview-item">
+                            <div>
+                                <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-primary);"><span style="color: var(--accent-cyan);">CS305</span> &bull; Database Systems</div>
+                                <div style="font-size: 0.76rem; color: var(--text-secondary);">Tue / Thu &bull; 01:00 PM</div>
+                            </div>
+                            <span class="badge badge-success">Enrolled</span>
+                        </div>
+                        <div class="schedule-preview-item">
+                            <div>
+                                <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-primary);"><span style="color: var(--accent-cyan);">CS401</span> &bull; Artificial Intelligence</div>
+                                <div style="font-size: 0.76rem; color: var(--text-secondary);">Tue / Thu &bull; 03:30 PM</div>
+                            </div>
+                            <span class="badge badge-warning">Waitlist #1</span>
+                        </div>
+                    </div>
+
+                    <div class="showcase-mini-panel" style="display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <div style="font-size: 0.84rem; font-weight: 800; color: var(--text-primary); margin-bottom: 12px;">Seat Telemetry &amp; Prerequisites</div>
+                            <div style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px;">
+                                <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; margin-bottom: 6px;">
+                                    <span>Semester Credit Load</span>
+                                    <span style="color: var(--accent-cyan);">78%</span>
+                                </div>
+                                <div class="seat-bar">
+                                    <div class="seat-bar-fill" style="width: 78%; background: var(--cyan-gradient);"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="background: var(--primary-light); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 10px; padding: 12px;">
+                            <div style="font-size: 0.78rem; font-weight: 800; color: var(--accent-cyan); margin-bottom: 4px;">Prerequisites &amp; Conflicts Checked</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.45;">
+                                All direct and indirect requirements and timetable overlaps are validated automatically.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metric Counter Strip -->
+            <div class="hero-metrics-strip">
+                <div class="hero-metric-item">
+                    <div class="hero-metric-val" id="landing-stat-courses">7+</div>
+                    <div class="hero-metric-label">Accredited Courses</div>
+                </div>
+                <div class="hero-metric-item">
+                    <div class="hero-metric-val">100%</div>
+                    <div class="hero-metric-label">Atomic Seat Safety</div>
+                </div>
+                <div class="hero-metric-item">
+                    <div class="hero-metric-val">Instant</div>
+                    <div class="hero-metric-label">Course Search &amp; Lookup</div>
+                </div>
+                <div class="hero-metric-item">
+                    <div class="hero-metric-val">Smart</div>
+                    <div class="hero-metric-label">Automated Waitlist</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Platform Benefits -->
+    <section id="benefits" class="features-section">
+        <div class="section-head">
+            <div class="section-tag">Engineered for Excellence</div>
+            <h2 class="section-title">Designed for Students, Built for Scale</h2>
+            <p class="section-subtitle">A seamless academic planning experience that guarantees transparency and zero registration conflicts.</p>
+        </div>
+
+        <div class="feature-cards-grid">
+            <div class="feature-box">
+                <div class="feature-icon-wrapper" style="background: var(--primary-light); color: var(--accent-cyan);">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Instant Seat Allocation</h3>
+                <p class="feature-desc">High-concurrency atomic seat locking prevents over-enrollment and duplicate registrations under peak demand.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon-wrapper" style="background: var(--warning-bg); color: var(--warning);">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Automated Smart Waitlist</h3>
+                <p class="feature-desc">Full courses automatically place students on a fair waiting list and instantly auto-promote them when seats open up.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon-wrapper" style="background: var(--violet-light); color: #C4B5FD;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Prerequisite Verification</h3>
+                <p class="feature-desc">Automatically verifies all direct and indirect course prerequisites in real time before confirming registration.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon-wrapper" style="background: var(--success-bg); color: var(--success);">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Mon&ndash;Sat Weekly Timetable</h3>
+                <p class="feature-desc">Interactive Monday-through-Saturday schedule detects time overlaps and keeps your semester organized.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon-wrapper" style="background: var(--cyan-light); color: var(--accent-cyan);">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Smart Notifications</h3>
+                <p class="feature-desc">Instant alerts for registration confirmations, drops, and automatic promotions directly to your student inbox.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon-wrapper" style="background: var(--violet-light); color: #A78BFA;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Role-Based Admin Portal</h3>
+                <p class="feature-desc">Comprehensive administrative controls for real-time capacity management, student rosters, and curriculum planning.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works (3 Steps) -->
+    <section id="how-it-works" style="background: var(--bg-sidebar); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+        <div class="features-section">
+            <div class="section-head">
+                <div class="section-tag">Simple 3-Step Process</div>
+                <h2 class="section-title">How Course Registration Works</h2>
+                <p class="section-subtitle">Go from degree planning to confirmed class schedule in minutes.</p>
+            </div>
+
+            <div class="steps-container">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; color: var(--text-primary);">Sign In &amp; Explore Catalog</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.6;">
+                        Log into your student dashboard or create a new student profile. Filter by department, semester, and available seats.
+                    </p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; color: var(--text-primary);">Verify Prerequisites &amp; Enroll</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.6;">
+                        Inspect course syllabi, verify academic prerequisites, and secure your seat with one click.
+                    </p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; color: var(--text-primary);">Track Schedule &amp; Progress</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.6;">
+                        Review your visual weekly timetable, monitor your credit load, and receive real-time notifications.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Courses Preview -->
+    <section id="featured" class="features-section">
+        <div class="section-head">
+            <div class="section-tag">Academic Offerings</div>
+            <h2 class="section-title">Featured College Courses</h2>
+            <p class="section-subtitle">Browse core curriculum courses taught by distinguished faculty.</p>
+        </div>
+
+        <div id="landing-featured-grid" class="courses-grid" style="margin-top: 30px;">
+            <div style="text-align: center; grid-column: 1 / -1; padding: 40px; color: var(--text-muted);">
+                <span class="spinner" style="border-color: rgba(37,99,235,0.2); border-top-color: var(--primary); margin: 0 auto 12px; display: block;"></span>
+                Loading curriculum from college server...
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="login.html" class="btn btn-outline" style="border-radius: var(--radius-full); padding: 12px 28px;">
+                View Full Course Catalog &rarr;
+            </a>
+        </div>
+    </section>
+
+    <!-- Call to Action Banner -->
+    <div style="padding: 0 24px;">
+        <div class="cta-banner">
+            <h2 class="cta-title">Ready to Plan Your Semester?</h2>
+            <p class="cta-desc">Join students registering for upcoming academic courses with CourseCraft today.</p>
+            <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; position: relative; z-index: 2;">
+                <a href="login.html" class="btn btn-primary" style="padding: 14px 32px; font-size: 1rem; border-radius: var(--radius-full);">
+                    Sign In to CourseCraft &rarr;
+                </a>
+                <a href="login.html?tab=register" class="btn btn-outline" style="padding: 14px 28px; border-radius: var(--radius-full);">
+                    Create Student Account
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clean Modern SaaS Footer -->
+    <footer class="landing-footer">
+        <div class="landing-footer-inner">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="landing-brand-icon" style="width: 32px; height: 32px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                    </svg>
+                </div>
+                <span style="font-weight: 800; color: var(--text-primary);">CourseCraft</span>
+                <span class="landing-footer-text">&bull; Midnight Academic Pro</span>
+            </div>
+            <div class="landing-footer-text">
+                &copy; 2026 CourseCraft Academic Systems. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script>
+        // Fetch real courses to populate the featured section
+        document.addEventListener('DOMContentLoaded', async () => {
+            const container = document.getElementById('landing-featured-grid');
+            try {
+                const res = await API.getAllCourses();
+                if (res.success && res.data && res.data.length > 0) {
+                    const courses = res.data.slice(0, 3);
+                    document.getElementById('landing-stat-courses').innerText = res.data.length + '+';
+                    
+                    container.innerHTML = courses.map(c => {
+                        const pct = Math.min(100, Math.round((c.enrolledSeats / c.capacity) * 100));
+                        return `
+                            <div class="course-card">
+                                <div>
+                                    <div class="course-header">
+                                        <span class="course-code">${c.courseCode}</span>
+                                        <span class="course-credits">${c.credits} Credits</span>
+                                    </div>
+                                    <h3 class="course-title">${c.title}</h3>
+                                    <p class="course-desc">${c.description || 'Comprehensive college level syllabus covering core concepts.'}</p>
+                                    
+                                    <div class="course-meta-tags">
+                                        <div class="course-meta-row">
+                                            <span>Instructor</span>
+                                            <strong>${c.instructor || 'Department Faculty'}</strong>
+                                        </div>
+                                        <div class="course-meta-row">
+                                            <span>Schedule</span>
+                                            <strong>${c.schedule || 'TBA'}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="seat-progress">
+                                        <div class="seat-progress-text">
+                                            <span>${c.availableSeats} seats open</span>
+                                            <span>${c.enrolledSeats} / ${c.capacity} Enrolled</span>
+                                        </div>
+                                        <div class="seat-bar">
+                                            <div class="seat-bar-fill" style="width: ${pct}%;"></div>
+                                        </div>
+                                    </div>
+
+                                    <a href="login.html" class="btn btn-outline btn-block" style="margin-top: 16px; border-radius: var(--radius-md);">
+                                        Sign In to Enroll &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    container.innerHTML = '<div style="text-align: center; grid-column: 1 / -1; padding: 20px;">No courses currently published.</div>';
+                }
+            } catch (e) {
+                container.innerHTML = '<div style="text-align: center; grid-column: 1 / -1; padding: 20px; color: var(--text-muted);">Explore courses by logging into the student portal.</div>';
+            }
+        });
+    </script>
+</body>
+</html>
