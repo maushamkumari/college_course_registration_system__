@@ -1,0 +1,11 @@
+target/
+.git/
+.gitignore
+.mvn/
+.env
+.env.*
+hotel-room-allocation-system/
+*.md
+*.pdf
+.vscode/
+.idea/

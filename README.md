@@ -72,3 +72,15 @@ A full-stack College Course Registration System (**Midnight Academic Pro**) buil
 - `/notifications.html` — Enrollment & Waitlist Notification Center
 - `/profile.html` — Student Profile & Password Settings
 - `/admin.html` — Administrator Operations Console
+
+---
+
+## Deploying Full-Stack with Docker (Render / Railway)
+
+A multi-stage [`Dockerfile`](Dockerfile) is included so the Spring Boot backend and frontend (`src/main/resources/static/`) deploy together as a single service:
+
+1. Push your repository to GitHub.
+2. On **Render** (or **Railway**), create a **New Web Service** connected to your GitHub repo and select **Docker** as the runtime.
+3. Optional environment variables:
+   - `SPRING_PROFILES_ACTIVE=h2` (default, runs immediately with pre-seeded demo data)
+   - Or `SPRING_PROFILES_ACTIVE=mysql`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` for an external MySQL database.
